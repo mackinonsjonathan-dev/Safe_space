@@ -455,7 +455,7 @@ Future<void> saveProfile(UserProfile updated) async {
         .eq('id', user.id);
 
     final prefs = await SharedPreferences.getInstance();
-final user = Supabase.instance.client.auth.currentUser;
+
 
 final profileKey = user == null
     ? 'safe_profile'
