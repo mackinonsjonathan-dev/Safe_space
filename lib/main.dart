@@ -292,8 +292,15 @@ void initState() {
 Future<void> loadData() async {
   final prefs = await SharedPreferences.getInstance();
 
-  UserProfile loadedProfile = profile;
-  final profileString = prefs.getString('safe_profile');
+final client = Supabase.instance.client;
+final user = client.auth.currentUser;
+
+final profileKey = user == null
+    ? 'safe_profile'
+    : 'safe_profile_${user.id}';
+
+UserProfile loadedProfile = profile;
+final profileString = prefs.getString(profileKey);
 
   if (profileString != null) {
     try {
@@ -305,8 +312,6 @@ Future<void> loadData() async {
 
   // Fetch the latest profile from Supabase.
   try {
-    final client = Supabase.instance.client;
-    final user = client.auth.currentUser;
 
     if (user != null) {
       final remoteProfile = await client
@@ -318,8 +323,7 @@ Future<void> loadData() async {
       if (remoteProfile != null) {
         loadedProfile = UserProfile(
               id: remoteProfile['id']?.toString(),
-              name: remoteProfile['display_name'] ??
-              loadedProfile.name,
+              name: remoteProfile['display_name'] ?? '',
           role: loadedProfile.role,
           location: loadedProfile.location,
           bio: remoteProfile['bio'] ?? loadedProfile.bio,
@@ -351,9 +355,9 @@ Future<void> loadData() async {
 
   // Save the refreshed profile locally.
   await prefs.setString(
-    'safe_profile',
-    jsonEncode(loadedProfile.toJson()),
-  );
+  profileKey,
+  jsonEncode(loadedProfile.toJson()),
+);
 
   if (!mounted) return;
 
@@ -451,11 +455,16 @@ Future<void> saveProfile(UserProfile updated) async {
         .eq('id', user.id);
 
     final prefs = await SharedPreferences.getInstance();
+final user = Supabase.instance.client.auth.currentUser;
 
-    await prefs.setString(
-      'safe_profile',
-      jsonEncode(updated.toJson()),
-    );
+final profileKey = user == null
+    ? 'safe_profile'
+    : 'safe_profile_${user.id}';
+
+await prefs.setString(
+  profileKey,
+  jsonEncode(updated.toJson()),
+);
 
     if (!mounted) return;
 
