@@ -421,15 +421,18 @@ likes: (item['likes'] as List? ?? [])
     if (!mounted) return;
 
     setState(() {
-      final existingIds = posts.map((post) => post.id).toSet();
+  final supabaseIds =
+      supabasePosts.map((post) => post.id).toSet();
 
-      posts.insertAll(
-        0,
-        supabasePosts.where(
-          (post) => !existingIds.contains(post.id),
-        ),
-      );
-    });
+  final localOnlyPosts = posts
+      .where((post) => !supabaseIds.contains(post.id))
+      .toList();
+
+  posts
+    ..clear()
+    ..addAll(supabasePosts)
+    ..addAll(localOnlyPosts);
+});
   } catch (error) {
     print('Error loading Supabase posts: $error');
   }
