@@ -187,6 +187,7 @@ class CommentItem {
 class PostItem {
   final String id;
   final String? authorId;
+  final String? avatarUrl;
   final String author;
   final String role;
   final String location;
@@ -201,6 +202,7 @@ class PostItem {
   PostItem({
     required this.id,
     this.authorId,
+    this.avatarUrl,
     required this.author,
     required this.role,
     required this.location,
@@ -218,6 +220,7 @@ class PostItem {
     return {
       'id': id,
       'authorId': authorId,
+      'avatarUrl': avatarUrl,
       'author': author,
       'role': role,
       'location': location,
@@ -235,6 +238,7 @@ class PostItem {
     return PostItem(
       id: json['id'] ?? '',
       authorId: json['authorId']?.toString(),
+      avatarUrl: json['avatarUrl']?.toString(),
       author: json['author'] ?? 'Member',
       role: json['role'] ?? 'Community Member',
       location: json['location'] ?? 'Kenya',
@@ -390,8 +394,9 @@ final profileString = prefs.getString(profileKey);
       return PostItem(
         id: item['id'].toString(),
         authorId: item['author_id']?.toString(),
+        avatarUrl: authorProfile?['avatar_url']?.toString(),
         author: authorProfile?['display_name'] ??
-            authorProfile?['username'] ??
+        authorProfile?['username'] ??
             'Member',
         role: 'Community Member',
         location: 'Kenya',
@@ -979,10 +984,16 @@ final liked = currentUserId != null &&
           children: [
             Row(
               children: [
-                const CircleAvatar(
-                  backgroundColor: AppColors.emeraldDark,
-                  child: Icon(Icons.person, color: Colors.white),
-                ),
+                CircleAvatar(
+  backgroundColor: AppColors.emeraldDark,
+  backgroundImage:
+      post.avatarUrl != null && post.avatarUrl!.isNotEmpty
+          ? NetworkImage(post.avatarUrl!)
+          : null,
+  child: post.avatarUrl == null || post.avatarUrl!.isEmpty
+      ? const Icon(Icons.person, color: Colors.white)
+      : null,
+),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
