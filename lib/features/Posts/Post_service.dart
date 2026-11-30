@@ -19,7 +19,8 @@ Future<List<Map<String, dynamic>>> fetchPosts() async {
           created_at,
           profiles!posts_author_id_fkey(
   username,
-  display_name
+  display_name,
+  avatar_url
 ),
 likes(
   user_id
