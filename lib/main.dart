@@ -2162,23 +2162,54 @@ void initState() {
 
               final avatarUrl = profile?['avatar_url'];
 
-              return Card(
-                child: ListTile(
+              final isUnread = item['read_at'] == null;
+
+return Card(
+  color: isUnread
+      ? AppColors.emerald.withValues(alpha: 0.08)
+      : null,
+  child: ListTile(
   contentPadding: const EdgeInsets.all(12),
-  onTap: () {
-    final actorId = item['actor_id']?.toString();
+  onTap: () async {
+  final notificationId = item['id']?.toString();
+  final actorId = item['actor_id']?.toString();
+  final user = Supabase.instance.client.auth.currentUser;
 
-    if (actorId == null || actorId.isEmpty) return;
+  // Mark notification as read.
+  if (notificationId != null &&
+      user != null &&
+      item['read_at'] == null) {
+    try {
+      final readAt = DateTime.now().toUtc().toIso8601String();
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => PublicProfileScreen(
-          userId: actorId,
-        ),
+      await Supabase.instance.client
+          .from('notifications')
+          .update({'read_at': readAt})
+          .eq('id', notificationId)
+          .eq('recipient_id', user.id);
+
+      if (!mounted) return;
+
+      setState(() {
+        item['read_at'] = readAt;
+      });
+    } catch (error) {
+      debugPrint('Error marking notification as read: $error');
+    }
+  }
+
+  // Open the notification sender's profile.
+  if (actorId == null || actorId.isEmpty) return;
+
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => PublicProfileScreen(
+        userId: actorId,
       ),
-    );
-  },
+    ),
+  );
+},
                   leading: CircleAvatar(
                     backgroundColor: AppColors.emerald
                         .withValues(alpha: 0.15),
