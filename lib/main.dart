@@ -2111,6 +2111,30 @@ void initState() {
     });
   }
   }
+  String formatNotificationTime(String? timestamp) {
+  if (timestamp == null) return '';
+
+  final date = DateTime.tryParse(timestamp);
+  if (date == null) return '';
+
+  final difference = DateTime.now().difference(date.toLocal());
+
+  if (difference.inSeconds < 60) {
+    return 'Just now';
+  } else if (difference.inMinutes < 60) {
+    final minutes = difference.inMinutes;
+    return '$minutes ${minutes == 1 ? 'minute' : 'minutes'} ago';
+  } else if (difference.inHours < 24) {
+    final hours = difference.inHours;
+    return '$hours ${hours == 1 ? 'hour' : 'hours'} ago';
+  } else if (difference.inDays == 1) {
+    return 'Yesterday';
+  } else if (difference.inDays < 7) {
+    return '${difference.inDays} days ago';
+  }
+
+  return '${date.day}/${date.month}/${date.year}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -2166,11 +2190,11 @@ void initState() {
                     ),
                   ),
                   subtitle: Text(
-                    item['created_at']?.toString() ?? '',
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                    ),
-                  ),
+  formatNotificationTime(item['created_at']?.toString()),
+  style: const TextStyle(
+    color: AppColors.muted,
+  ),
+),
                 ),
               );
             },
