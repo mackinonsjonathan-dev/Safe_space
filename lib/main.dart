@@ -2411,6 +2411,20 @@ Future<void> editProfile(BuildContext context) async {
     await onProfileUpdated(result);
   }
 }
+  Future<int> loadUnreadNotificationCount() async {
+  final client = Supabase.instance.client;
+  final user = client.auth.currentUser;
+
+  if (user == null) return 0;
+
+  final data = await client
+      .from('notifications')
+      .select('id')
+      .eq('recipient_id', user.id)
+      .filter('read_at', 'is', null);
+
+  return data.length;
+  }
   
   @override
   Widget build(BuildContext context) {
@@ -2520,20 +2534,25 @@ GestureDetector(
               fontSize: 17,
             ),
             ),
-          const SizedBox(height: 10),
-          _profileOption(
-            icon: Icons.notifications_outlined,
-            title: 'Notifications',
-            subtitle: 'Notification preferences',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationsScreen(),
-                ),
-              );
-            },
+          FutureBuilder<int>(
+  future: loadUnreadNotificationCount(),
+  builder: (context, snapshot) {
+    return _profileOption(
+      icon: Icons.notifications_outlined,
+      title: 'Notifications',
+      subtitle: 'Notification preferences',
+      badgeCount: snapshot.data ?? 0,
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const NotificationsScreen(),
           ),
+        );
+      },
+    );
+  },
+),
           _profileOption(
             icon: Icons.lock_outline,
             title: 'Privacy and security',
@@ -2596,6 +2615,7 @@ GestureDetector(
     required String title,
     required String subtitle,
     required VoidCallback onTap,
+    int? badgeCount,
   }) {
     return Card(
       child: ListTile(
@@ -2609,10 +2629,35 @@ GestureDetector(
             fontSize: 12,
           ),
         ),
-        trailing: const Icon(
-          Icons.chevron_right,
-          color: AppColors.muted,
+        trailing: Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    if (badgeCount != null && badgeCount > 0)
+      Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 8,
+          vertical: 4,
         ),
+        decoration: const BoxDecoration(
+          color: AppColors.emerald,
+          shape: BoxShape.circle,
+        ),
+        child: Text(
+          badgeCount > 99 ? '99+' : '$badgeCount',
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    const SizedBox(width: 8),
+    const Icon(
+      Icons.chevron_right,
+      color: AppColors.muted,
+    ),
+  ],
+),
       ),
     );
   }
