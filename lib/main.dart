@@ -2227,9 +2227,17 @@ return Card(
                         : null,
                   ),
                   title: Text(
-                    item['type'] == 'follow'
-                        ? '$name started following you'
-                        : '$name interacted with your post',
+  item['type'] == 'follow'
+      ? '$name started following you'
+      : item['type'] == 'like'
+          ? '$name liked your post'
+          : item['type'] == 'comment'
+              ? '$name commented on your post'
+              : '$name interacted with your post',
+  style: const TextStyle(
+    fontWeight: FontWeight.bold,
+  ),
+),
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                     ),
