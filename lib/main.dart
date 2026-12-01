@@ -2164,7 +2164,21 @@ void initState() {
 
               return Card(
                 child: ListTile(
-                  contentPadding: const EdgeInsets.all(12),
+  contentPadding: const EdgeInsets.all(12),
+  onTap: () {
+    final actorId = item['actor_id']?.toString();
+
+    if (actorId == null || actorId.isEmpty) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PublicProfileScreen(
+          userId: actorId,
+        ),
+      ),
+    );
+  },
                   leading: CircleAvatar(
                     backgroundColor: AppColors.emerald
                         .withValues(alpha: 0.15),
