@@ -2053,57 +2053,128 @@ class DirectMessagesScreen extends StatelessWidget {
 // NOTIFICATIONS
 // ============================================================
 
-class NotificationsScreen extends StatelessWidget {
+class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 
   @override
+  State<NotificationsScreen> createState() =>
+      _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  List<Map<String, dynamic>> notifications = [];
+bool isLoading = true;
+
+  @override
+void initState() {
+  super.initState();
+  loadNotifications();
+}
+
+  Future<void> loadNotifications() async {
+  try {
+    final user = Supabase.instance.client.auth.currentUser;
+
+    if (user == null) return;
+
+    final data = await Supabase.instance.client
+        .from('notifications')
+        .select('''
+          id,
+          recipient_id,
+          actor_id,
+          type,
+          created_at,
+          read_at,
+          profiles!notifications_actor_id_fkey(
+            display_name,
+            username,
+            avatar_url
+          )
+        ''')
+        .eq('recipient_id', user.id)
+        .order('created_at', ascending: false);
+
+    if (!mounted) return;
+
+    setState(() {
+      notifications = List<Map<String, dynamic>>.from(data);
+      isLoading = false;
+    });
+  } catch (error) {
+    debugPrint('Error loading notifications: $error');
+
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+    });
+  }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final notifications = [
-      {
-        'title': 'Welcome to Safe Space',
-        'message': 'Your community journey starts here.',
-        'icon': Icons.waving_hand_outlined,
-      },
-      {
-        'title': 'Discover',
-        'message': 'Explore resources and learning opportunities.',
-        'icon': Icons.explore_outlined,
-      },
-      {
-        'title': 'Community',
-        'message': 'Share your ideas with other members.',
-        'icon': Icons.groups_outlined,
-      },
-    ];
 
     return Scaffold(
       appBar: AppBar(title: const Text('Notifications')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: notifications.map((item) {
-          return Card(
-            child: ListTile(
-              contentPadding: const EdgeInsets.all(12),
-              leading: CircleAvatar(
-                backgroundColor:
-                    AppColors.emerald.withValues(alpha: 0.15),
-                child: Icon(
-                  item['icon'] as IconData,
-                  color: AppColors.emerald,
+      body: isLoading
+    ? const Center(child: CircularProgressIndicator())
+    : notifications.isEmpty
+        ? const Center(
+            child: Text('No notifications yet.'),
+          )
+        : ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: notifications.length,
+            itemBuilder: (context, index) {
+              final item = notifications[index];
+
+              final profile =
+                  item['profiles'] as Map<String, dynamic>?;
+
+              final name = profile?['display_name'] ??
+                  profile?['username'] ??
+                  'Someone';
+
+              final avatarUrl = profile?['avatar_url'];
+
+              return Card(
+                child: ListTile(
+                  contentPadding: const EdgeInsets.all(12),
+                  leading: CircleAvatar(
+                    backgroundColor: AppColors.emerald
+                        .withValues(alpha: 0.15),
+                    backgroundImage:
+                        avatarUrl != null &&
+                                avatarUrl.toString().isNotEmpty
+                            ? NetworkImage(avatarUrl.toString())
+                            : null,
+                    child: avatarUrl == null ||
+                            avatarUrl.toString().isEmpty
+                        ? const Icon(
+                            Icons.person,
+                            color: AppColors.emerald,
+                          )
+                        : null,
+                  ),
+                  title: Text(
+                    item['type'] == 'follow'
+                        ? '$name started following you'
+                        : '$name interacted with your post',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  subtitle: Text(
+                    item['created_at']?.toString() ?? '',
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                    ),
+                  ),
                 ),
-              ),
-              title: Text(
-                item['title'] as String,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              subtitle: Text(
-                item['message'] as String,
-                style: const TextStyle(color: AppColors.muted),
-              ),
-            ),
-          );
-        }).toList(),
-      ),
+              );
+            },
+          ),
     );
   }
 }
