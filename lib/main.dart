@@ -2238,10 +2238,7 @@ return Card(
     fontWeight: FontWeight.bold,
   ),
 ),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                    
                   subtitle: Text(
   formatNotificationTime(item['created_at']?.toString()),
   style: const TextStyle(
