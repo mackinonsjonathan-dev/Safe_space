@@ -2245,8 +2245,43 @@ return Card(
       debugPrint('Error marking notification as read: $error');
     }
   }
+    
+final type = item['type']?.toString();
+final postId = item['post_id']?.toString();
 
-  // Open the notification sender's profile.
+if (type == 'like' || type == 'comment') {
+  if (postId == null || postId.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('This post is no longer available.'),
+      ),
+    );
+    return;
+  }
+
+  final notificationPost = await loadNotificationPost(postId);
+
+  if (!mounted) return;
+
+  if (notificationPost == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Could not load this post.'),
+      ),
+    );
+    return;
+  }
+
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => PostDetailScreen(
+        post: notificationPost,
+        onPostUpdated: (updated) {},
+      ),
+    ),
+  );
+} else {
   if (actorId == null || actorId.isEmpty) return;
 
   Navigator.push(
@@ -2257,6 +2292,7 @@ return Card(
       ),
     ),
   );
+}
 },
                   leading: CircleAvatar(
                     backgroundColor: AppColors.emerald
