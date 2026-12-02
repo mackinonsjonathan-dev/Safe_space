@@ -2064,11 +2064,23 @@ class NotificationsScreen extends StatefulWidget {
 class _NotificationsScreenState extends State<NotificationsScreen> {
   List<Map<String, dynamic>> notifications = [];
 bool isLoading = true;
+  RealtimeChannel? _notificationsChannel;
 
   @override
 void initState() {
   super.initState();
+  subscribeToNotifications();
   loadNotifications();
+}
+  @override
+void dispose() {
+  if (_notificationsChannel != null) {
+    Supabase.instance.client.removeChannel(
+      _notificationsChannel!,
+    );
+  }
+
+  super.dispose();
 }
 
   Future<void> loadNotifications() async {
@@ -2111,6 +2123,30 @@ void initState() {
       isLoading = false;
     });
   }
+  }
+  void subscribeToNotifications() {
+  final user = Supabase.instance.client.auth.currentUser;
+
+  if (user == null) return;
+
+  _notificationsChannel = Supabase.instance.client
+      .channel('notifications_${user.id}')
+      .onPostgresChanges(
+        event: PostgresChangeEvent.insert,
+        schema: 'public',
+        table: 'notifications',
+        filter: PostgresChangeFilter(
+          type: PostgresChangeFilterType.eq,
+          column: 'recipient_id',
+          value: user.id,
+        ),
+        callback: (payload) {
+          if (!mounted) return;
+
+          loadNotifications();
+        },
+      )
+      .subscribe();
   }
   Future<void> clearAllNotifications() async {
   final user = Supabase.instance.client.auth.currentUser;
