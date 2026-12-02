@@ -2084,6 +2084,7 @@ void initState() {
           recipient_id,
           actor_id,
           type,
+          post_id,
           created_at,
           read_at,
           profiles!notifications_actor_id_fkey(
@@ -2111,6 +2112,53 @@ void initState() {
     });
   }
   }
+
+  
+Future<PostItem?> loadNotificationPost(String postId) async {
+  try {
+    final item = await PostService().fetchPostById(postId);
+
+    if (item == null) return null;
+
+    final authorProfile =
+        item['profiles'] as Map<String, dynamic>?;
+
+    return PostItem(
+      id: item['id'].toString(),
+      authorId: item['author_id']?.toString(),
+      avatarUrl: authorProfile?['avatar_url']?.toString(),
+      author: authorProfile?['display_name'] ??
+          authorProfile?['username'] ??
+          'Member',
+      role: 'Community Member',
+      location: 'Kenya',
+      category: item['category'] ?? 'General',
+      content: item['content'] ?? '',
+      mediaPath: item['media_url'],
+      mediaType: item['media_type'] ?? 'none',
+      time: item['created_at']?.toString() ?? 'Recently',
+      likes: (item['likes'] as List? ?? [])
+          .map((like) => like['user_id'].toString())
+          .toList(),
+      comments: (item['comments'] as List? ?? []).map((comment) {
+        final profile =
+            comment['profiles'] as Map<String, dynamic>?;
+
+        return CommentItem(
+          author: profile?['display_name'] ??
+              profile?['username'] ??
+              'Member',
+          text: comment['content'] ?? '',
+          time: comment['created_at']?.toString() ?? 'Recently',
+        );
+      }).toList(),
+    );
+  } catch (error) {
+    debugPrint('Error loading notification post: $error');
+    return null;
+  }
+}
+  
   String formatNotificationTime(String? timestamp) {
   if (timestamp == null) return '';
 
