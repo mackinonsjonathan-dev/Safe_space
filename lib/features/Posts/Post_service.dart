@@ -42,6 +42,44 @@ comments(
     throw Exception('Failed to fetch posts: $error');
   }
 }
+  
+Future<Map<String, dynamic>?> fetchPostById(String postId) async {
+  try {
+    final response = await _client
+        .from('posts')
+        .select('''
+          id,
+          author_id,
+          content,
+          media_url,
+          media_type,
+          category,
+          created_at,
+          profiles!posts_author_id_fkey(
+            username,
+            display_name,
+            avatar_url
+          ),
+          likes(user_id),
+          comments(
+            id,
+            content,
+            created_at,
+            profiles!comments_author_id_fkey(
+              username,
+              display_name
+            )
+          )
+        ''')
+        .eq('id', postId)
+        .maybeSingle();
+
+    return response;
+  } catch (error) {
+    throw Exception('Failed to fetch post: $error');
+  }
+}
+  
   Future<String> createPost({
   required String content,
   required String category,
