@@ -2112,6 +2112,70 @@ void initState() {
     });
   }
   }
+  Future<void> clearAllNotifications() async {
+  final user = Supabase.instance.client.auth.currentUser;
+
+  if (user == null) return;
+
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Clear all notifications?'),
+      content: const Text(
+        'This will permanently delete all your notifications. '
+        'This action cannot be undone.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Navigator.pop(dialogContext, false);
+          },
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () {
+            Navigator.pop(dialogContext, true);
+          },
+          child: const Text(
+            'Clear all',
+            style: TextStyle(color: Colors.redAccent),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  if (confirmed != true || !mounted) return;
+
+  try {
+    await Supabase.instance.client
+        .from('notifications')
+        .delete()
+        .eq('recipient_id', user.id);
+
+    if (!mounted) return;
+
+    setState(() {
+      notifications.clear();
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('All notifications cleared.'),
+      ),
+    );
+  } catch (error) {
+    debugPrint('Error clearing notifications: $error');
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Could not clear notifications.'),
+      ),
+    );
+  }
+  }
 
   
 Future<PostItem?> loadNotificationPost(String postId) async {
@@ -2188,7 +2252,22 @@ Future<PostItem?> loadNotificationPost(String postId) async {
   Widget build(BuildContext context) {
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Notifications')),
+      appBar: AppBar(
+  title: const Text('Notifications'),
+  actions: [
+    if (notifications.isNotEmpty)
+      TextButton(
+        onPressed: clearAllNotifications,
+        child: const Text(
+          'Clear all',
+          style: TextStyle(
+            color: Colors.redAccent,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+  ],
+),
       body: isLoading
     ? const Center(child: CircularProgressIndicator())
     : notifications.isEmpty
@@ -2328,6 +2407,46 @@ if (type == 'like' || type == 'comment') {
   style: const TextStyle(
     color: AppColors.muted,
   ),
+),
+    trailing: IconButton(
+  icon: const Icon(
+    Icons.delete_outline,
+    color: Colors.redAccent,
+  ),
+  tooltip: 'Delete notification',
+  onPressed: () async {
+    final notificationId = item['id']?.toString();
+    final user = Supabase.instance.client.auth.currentUser;
+
+    if (notificationId == null || user == null) return;
+
+    try {
+      await Supabase.instance.client
+          .from('notifications')
+          .delete()
+          .eq('id', notificationId)
+          .eq('recipient_id', user.id);
+
+      if (!mounted) return;
+
+      setState(() {
+        notifications.removeWhere(
+          (notification) =>
+              notification['id'].toString() == notificationId,
+        );
+      });
+    } catch (error) {
+      debugPrint('Error deleting notification: $error');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not delete notification.'),
+        ),
+      );
+    }
+  },
 ),
                 ),
               );
