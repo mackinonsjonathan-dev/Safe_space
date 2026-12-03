@@ -21,6 +21,15 @@ class MediaStorageService {
     if (folder != 'avatars' && folder != 'posts') {
       throw Exception('Invalid storage folder.');
     }
+    final fileSize = await file.length();
+
+    const maxFileSize = 50 * 1024 * 1024;
+
+    if (fileSize > maxFileSize) {
+      throw Exception(
+       'File is larger than 50 MB. Please choose a smaller file.',
+  );
+}
 
     try {
       final extension = file.path.split('.').last.toLowerCase();
