@@ -670,6 +670,11 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  @override
+void initState() {
+  super.initState();
+  _feedScrollController.addListener(_handleFeedScroll);
+}
   final PostService postService = PostService();
   String selectedCategory = 'All';
   final ScrollController _feedScrollController = ScrollController();
