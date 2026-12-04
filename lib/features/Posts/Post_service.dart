@@ -81,6 +81,7 @@ Future<List<Map<String, dynamic>>> fetchPostsPage({
           )
         ''')
         .order('created_at', ascending: false)
+        .order('id', ascending: false)
         .range(from, from + pageSize - 1);
 
     return List<Map<String, dynamic>>.from(response);
