@@ -1010,13 +1010,14 @@ try {
       ),
     );
   }
-}
-@override
+  @override
 void dispose() {
   _feedScrollController.removeListener(_handleFeedScroll);
   _feedScrollController.dispose();
   super.dispose();
 }
+}
+
 
 // ============================================================
 // POST CARD
