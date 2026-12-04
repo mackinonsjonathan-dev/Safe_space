@@ -651,6 +651,7 @@ class HomeScreen extends StatefulWidget {
   final List<PostItem> posts;
   final VoidCallback onCreatePost;
   final Function(PostItem) onPostUpdated;
+  final VoidCallback onLoadMorePosts;
 
   const HomeScreen({
     super.key,
@@ -658,6 +659,7 @@ class HomeScreen extends StatefulWidget {
     required this.posts,
     required this.onCreatePost,
     required this.onPostUpdated,
+    required this.onLoadMorePosts,
   });
 
   @override
