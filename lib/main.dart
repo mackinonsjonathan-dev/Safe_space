@@ -672,6 +672,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final PostService postService = PostService();
   String selectedCategory = 'All';
+  final ScrollController _feedScrollController = ScrollController();
 
   final categories = const [
     'All',
@@ -679,6 +680,15 @@ class _HomeScreenState extends State<HomeScreen> {
     'Business & Trade',
     'General',
   ];
+  void _handleFeedScroll() {
+  if (!_feedScrollController.hasClients) return;
+
+  final position = _feedScrollController.position;
+
+  if (position.extentAfter < 500) {
+    widget.onLoadMorePosts();
+  }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -731,8 +741,9 @@ class _HomeScreenState extends State<HomeScreen> {
           await Future.delayed(const Duration(milliseconds: 400));
         },
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
-          children: [
+           controller: _feedScrollController, // ADD THIS LINE
+           padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
+           children: [
             _welcomeCard(),
             const SizedBox(height: 20),
             _createPostPrompt(),
