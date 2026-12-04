@@ -390,9 +390,24 @@ final profileString = prefs.getString(profileKey);
 }
   
 
-  Future<void> loadPostsFromSupabase() async {
+  
+Future<void> loadPostsFromSupabase({bool loadMore = false}) async {
+  if (_isLoadingPosts || _isLoadingMorePosts) return;
+  if (loadMore && !_hasMorePosts) return;
+
+  if (loadMore) {
+    _isLoadingMorePosts = true;
+  } else {
+    _isLoadingPosts = true;
+    _nextPostOffset = 0;
+    _hasMorePosts = true;
+  }
+
   try {
-    final data = await postService.fetchPosts();
+    final data = await postService.fetchPostsPage(
+      from: _nextPostOffset,
+      pageSize: _postPageSize,
+    );
 
     final List<PostItem> supabasePosts = data.map((item) {
       final authorProfile =
@@ -403,52 +418,71 @@ final profileString = prefs.getString(profileKey);
         authorId: item['author_id']?.toString(),
         avatarUrl: authorProfile?['avatar_url']?.toString(),
         author: authorProfile?['display_name'] ??
-        authorProfile?['username'] ??
-            'Member',
+            authorProfile?['username'] ?? 'Member',
         role: 'Community Member',
         location: 'Kenya',
         category: item['category'] ?? 'General',
         content: item['content'] ?? '',
         mediaPath: item['media_url'],
         mediaType: item['media_type'] ?? 'none',
-time: item['created_at']?.toString() ?? 'Recently',
-likes: (item['likes'] as List? ?? [])
-    .map((like) => like['user_id'].toString())
-    .toList(),
+        time: item['created_at']?.toString() ?? 'Recently',
+        likes: (item['likes'] as List? ?? [])
+            .map((like) => like['user_id'].toString())
+            .toList(),
         comments: (item['comments'] as List? ?? []).map((comment) {
-  final profile =
-      comment['profiles'] as Map<String, dynamic>?;
+          final profile =
+              comment['profiles'] as Map<String, dynamic>?;
 
-  return CommentItem(
-    author: profile?['display_name'] ??
-        profile?['username'] ??
-        'Member',
-    text: comment['content'] ?? '',
-    time: comment['created_at']?.toString() ?? 'Recently',
-  );
-}).toList(),
+          return CommentItem(
+            author: profile?['display_name'] ??
+                profile?['username'] ?? 'Member',
+            text: comment['content'] ?? '',
+            time: comment['created_at']?.toString() ?? 'Recently',
+          );
+        }).toList(),
       );
     }).toList();
 
     if (!mounted) return;
 
     setState(() {
-  final supabaseIds =
-      supabasePosts.map((post) => post.id).toSet();
+      if (loadMore) {
+        final existingIds = posts.map((post) => post.id).toSet();
 
-  final localOnlyPosts = posts
-      .where((post) => !supabaseIds.contains(post.id))
-      .toList();
+        posts.addAll(
+          supabasePosts.where(
+            (post) => !existingIds.contains(post.id),
+          ),
+        );
+      } else {
+        final supabaseIds =
+            supabasePosts.map((post) => post.id).toSet();
 
-  posts
-    ..clear()
-    ..addAll(supabasePosts)
-    ..addAll(localOnlyPosts);
-});
+        final localOnlyPosts = posts
+            .where((post) => !supabaseIds.contains(post.id))
+            .toList();
+
+        posts
+          ..clear()
+          ..addAll(supabasePosts)
+          ..addAll(localOnlyPosts);
+      }
+
+      _nextPostOffset += data.length;
+      _hasMorePosts = data.length == _postPageSize;
+    });
   } catch (error) {
-    print('Error loading Supabase posts: $error');
+    debugPrint('Error loading Supabase posts: $error');
+  } finally {
+    if (mounted) {
+      setState(() {
+        _isLoadingPosts = false;
+        _isLoadingMorePosts = false;
+      });
+    }
   }
 }
+  
 
   
 Future<void> saveProfile(UserProfile updated) async {
