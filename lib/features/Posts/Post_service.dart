@@ -43,6 +43,53 @@ comments(
   }
 }
   
+Future<List<Map<String, dynamic>>> fetchPostsPage({
+  int from = 0,
+  int pageSize = 20,
+}) async {
+  try {
+    if (from < 0 || pageSize <= 0) {
+      throw ArgumentError('Invalid pagination values.');
+    }
+
+    final response = await _client
+        .from('posts')
+        .select('''
+          id,
+          author_id,
+          content,
+          media_url,
+          media_type,
+          category,
+          created_at,
+          profiles!posts_author_id_fkey(
+            username,
+            display_name,
+            avatar_url
+          ),
+          likes(
+            user_id
+          ),
+          comments(
+            id,
+            content,
+            created_at,
+            profiles!comments_author_id_fkey(
+              username,
+              display_name
+            )
+          )
+        ''')
+        .order('created_at', ascending: false)
+        .range(from, from + pageSize - 1);
+
+    return List<Map<String, dynamic>>.from(response);
+  } catch (error) {
+    throw Exception('Failed to fetch posts page: $error');
+  }
+}
+  
+  
 Future<Map<String, dynamic>?> fetchPostById(String postId) async {
   try {
     final response = await _client
