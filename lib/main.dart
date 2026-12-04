@@ -577,6 +577,9 @@ await prefs.setString(
         posts: posts,
         onCreatePost: openCreatePost,
         onPostUpdated: updatePost,
+        onLoadMorePosts: () {
+  loadPostsFromSupabase(loadMore: true);
+},
       ),
       const ResourcesHubScreen(),
       const DirectMessagesScreen(),
