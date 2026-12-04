@@ -283,6 +283,13 @@ class _MainNavigationContainerState
 
   List<PostItem> posts = [];
   final PostService postService = PostService();
+  // Feed pagination state
+static const int _postPageSize = 20;
+
+int _nextPostOffset = 0;
+bool _isLoadingPosts = false;
+bool _isLoadingMorePosts = false;
+bool _hasMorePosts = true;
 
   @override
 void initState() {
