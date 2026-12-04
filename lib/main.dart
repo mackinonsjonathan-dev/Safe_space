@@ -808,7 +808,7 @@ void initState() {
               ...filteredPosts.map(
                 (post) => PostCard(
                   post: post,
-                  onLike: () {
+                  onLike: () async {
                     final updated = PostItem(
                       id: post.id,
                       authorId: post.authorId,
