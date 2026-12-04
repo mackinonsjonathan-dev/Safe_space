@@ -698,7 +698,8 @@ void initState() {
 
   final position = _feedScrollController.position;
 
-  if (position.extentAfter < 500) {
+  if (position.extentAfter < 500 &&
+    !widget.isLoadingMorePosts) {
     widget.onLoadMorePosts();
   }
   }
@@ -807,7 +808,7 @@ void initState() {
               ...filteredPosts.map(
                 (post) => PostCard(
                   post: post,
-                  onLike: () async {
+                  onLike: () {
                     final updated = PostItem(
                       id: post.id,
                       authorId: post.authorId,
