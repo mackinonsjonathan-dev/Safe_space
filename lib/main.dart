@@ -396,11 +396,15 @@ Future<void> loadPostsFromSupabase({bool loadMore = false}) async {
   if (loadMore && !_hasMorePosts) return;
 
   if (loadMore) {
+  setState(() {
     _isLoadingMorePosts = true;
-  } else {
+  });
+} else {
+  setState(() {
     _isLoadingPosts = true;
     _nextPostOffset = 0;
     _hasMorePosts = true;
+  });
   }
 
   try {
@@ -579,7 +583,9 @@ await prefs.setString(
         onPostUpdated: updatePost,
         onLoadMorePosts: () {
   loadPostsFromSupabase(loadMore: true);
+          
 },
+        isLoadingMorePosts: _isLoadingMorePosts,
       ),
       const ResourcesHubScreen(),
       const DirectMessagesScreen(),
@@ -655,6 +661,7 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback onCreatePost;
   final Function(PostItem) onPostUpdated;
   final VoidCallback onLoadMorePosts;
+  final bool isLoadingMorePosts;
 
   const HomeScreen({
     super.key,
@@ -663,6 +670,7 @@ class HomeScreen extends StatefulWidget {
     required this.onCreatePost,
     required this.onPostUpdated,
     required this.onLoadMorePosts,
+    required this.isLoadingMorePosts,
   });
 
   @override
@@ -865,6 +873,13 @@ try {
 },
                 ),
               ),
+             if (widget.isLoadingMorePosts)
+  const Padding(
+    padding: EdgeInsets.symmetric(vertical: 20),
+    child: Center(
+      child: CircularProgressIndicator(),
+    ),
+  ),
           ],
         ),
       ),
