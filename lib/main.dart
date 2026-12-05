@@ -16,6 +16,7 @@ import 'package:video_player/video_player.dart';
 import 'features/profile/follow_service.dart';
 import 'dart:async';
 import 'features/auth/update_password_screen.dart';
+import 'features/messages/message_service.dart';
 
 
 Future<void> main() async {
