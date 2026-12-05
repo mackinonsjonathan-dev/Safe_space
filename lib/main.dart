@@ -682,6 +682,23 @@ class _HomeScreenState extends State<HomeScreen> {
 void initState() {
   super.initState();
   _feedScrollController.addListener(_handleFeedScroll);
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+  if (mounted) {
+    _handleFeedScroll();
+  }
+});
+}
+  @override
+void didUpdateWidget(covariant HomeScreen oldWidget) {
+  super.didUpdateWidget(oldWidget);
+
+  if (oldWidget.posts.length != widget.posts.length) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _handleFeedScroll();
+      }
+    });
+  }
 }
   final PostService postService = PostService();
   String selectedCategory = 'All';
