@@ -1,0 +1,152 @@
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../core/supabase_service.dart';
+
+class MessageService {
+  final SupabaseClient _client = SupabaseService.client;
+
+  // Get the current authenticated user.
+  String get _currentUserId {
+    final user = _client.auth.currentUser;
+
+    if (user == null) {
+      throw Exception('You must be logged in to use messaging.');
+    }
+
+    return user.id;
+  }
+
+  // Create a conversation or retrieve an existing one.
+  Future<String> getOrCreateConversation(
+    String otherUserId,
+  ) async {
+    final userId = _currentUserId;
+
+    if (userId == otherUserId) {
+      throw Exception('You cannot message yourself.');
+    }
+
+    final ids = [userId, otherUserId]..sort();
+
+    try {
+      final existing = await _client
+          .from('conversations')
+          .select('id')
+          .eq('user_one_id', ids[0])
+          .eq('user_two_id', ids[1])
+          .maybeSingle();
+
+      if (existing != null) {
+        return existing['id'].toString();
+      }
+
+      final created = await _client
+          .from('conversations')
+          .insert({
+            'user_one_id': ids[0],
+            'user_two_id': ids[1],
+          })
+          .select('id')
+          .single();
+
+      return created['id'].toString();
+    } catch (error) {
+      throw Exception('Failed to open conversation: $error');
+    }
+  }
+
+  // Fetch conversations belonging to the current user.
+  Future<List<Map<String, dynamic>>> fetchConversations() async {
+    final userId = _currentUserId;
+
+    try {
+      final response = await _client
+          .from('conversations')
+          .select('id, user_one_id, user_two_id, created_at')
+          .or(
+            'user_one_id.eq.$userId,user_two_id.eq.$userId',
+          )
+          .order('created_at', ascending: false);
+
+      return List<Map<String, dynamic>>.from(response);
+    } catch (error) {
+      throw Exception('Failed to fetch conversations: $error');
+    }
+  }
+
+  // Fetch messages belonging to one conversation.
+  Future<List<Map<String, dynamic>>> fetchMessages(
+    String conversationId,
+  ) async {
+    try {
+      final response = await _client
+          .from('messages')
+          .select(
+            'id, conversation_id, sender_id, content, created_at, read_at',
+          )
+          .eq('conversation_id', conversationId)
+          .order('created_at', ascending: true);
+
+      return List<Map<String, dynamic>>.from(response);
+    } catch (error) {
+      throw Exception('Failed to fetch messages: $error');
+    }
+  }
+
+  // Send a message.
+  Future<void> sendMessage({
+    required String conversationId,
+    required String content,
+  }) async {
+    final userId = _currentUserId;
+    final trimmedContent = content.trim();
+
+    if (trimmedContent.isEmpty) {
+      throw Exception('Message cannot be empty.');
+    }
+
+    if (trimmedContent.length > 5000) {
+      throw Exception('Message is too long.');
+    }
+
+    try {
+      await _client.from('messages').insert({
+        'conversation_id': conversationId,
+        'sender_id': userId,
+        'content': trimmedContent,
+      });
+    } catch (error) {
+      throw Exception('Failed to send message: $error');
+    }
+  }
+
+  // Mark a received message as read.
+  Future<void> markMessageAsRead({
+    required String messageId,
+    required String conversationId,
+  }) async {
+    try {
+      await _client
+          .from('messages')
+          .update({
+            'read_at': DateTime.now().toUtc().toIso8601String(),
+          })
+          .eq('id', messageId)
+          .eq('conversation_id', conversationId);
+    } catch (error) {
+      throw Exception('Failed to mark message as read: $error');
+    }
+  }
+
+  // Listen for live message changes in a conversation.
+  Stream<List<Map<String, dynamic>>> watchMessages(
+    String conversationId,
+  ) {
+    return _client
+        .from('messages')
+        .stream(primaryKey: ['id'])
+        .eq('conversation_id', conversationId)
+        .order('created_at', ascending: true);
+  }
+}
