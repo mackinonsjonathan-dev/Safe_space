@@ -68,6 +68,25 @@ class _ChatScreenState extends State<ChatScreen> {
     _messageController.dispose();
     super.dispose();
   }
+  // Mark all received messages in a conversation as read.
+Future<void> markConversationAsRead(
+  String conversationId,
+) async {
+  final userId = _currentUserId;
+
+  try {
+    await _client
+        .from('messages')
+        .update({
+          'read_at': DateTime.now().toUtc().toIso8601String(),
+        })
+        .eq('conversation_id', conversationId)
+        .neq('sender_id', userId)
+        .isFilter('read_at', null);
+  } catch (error) {
+    throw Exception('Failed to mark conversation as read: $error');
+  }
+}
 
   @override
   Widget build(BuildContext context) {
