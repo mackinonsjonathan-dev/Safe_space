@@ -17,6 +17,7 @@ import 'features/profile/follow_service.dart';
 import 'dart:async';
 import 'features/auth/update_password_screen.dart';
 import 'features/messages/message_service.dart';
+import 'features/messages/chat_screen.dart';
 
 
 Future<void> main() async {
@@ -3036,6 +3037,7 @@ class _PublicProfileScreenState
   bool isFollowing = false;
   bool isLoading = true;
   bool isBusy = false;
+  bool isOpeningChat = false;
 
   List<PostItem> userPosts = [];
   
@@ -3100,6 +3102,61 @@ Future<void> loadPublicProfile() async {
     );
   }
 }
+  
+Future<void> openChat() async {
+  if (isOpeningChat) return;
+
+  final currentUser = SupabaseService.client.auth.currentUser;
+
+  if (currentUser == null) return;
+
+  if (currentUser.id == widget.userId) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('You cannot message yourself.'),
+      ),
+    );
+    return;
+  }
+
+  setState(() {
+    isOpeningChat = true;
+  });
+
+  try {
+    final conversationId =
+        await MessageService().getOrCreateConversation(
+      widget.userId,
+    );
+
+    if (!mounted) return;
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ChatScreen(
+          conversationId: conversationId,
+          otherUserName: profile?.name ?? 'Member',
+        ),
+      ),
+    );
+  } catch (error) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Could not open conversation: $error'),
+      ),
+    );
+  } finally {
+    if (mounted) {
+      setState(() {
+        isOpeningChat = false;
+      });
+    }
+  }
+}
+  
   Future<void> toggleFollow() async {
   if (isBusy) return;
 
@@ -3268,6 +3325,20 @@ Widget build(BuildContext context) {
             ),
           ),
         ),
+        
+const SizedBox(height: 10),
+
+SizedBox(
+  width: double.infinity,
+  child: OutlinedButton.icon(
+    onPressed: isOpeningChat ? null : openChat,
+    icon: const Icon(Icons.message_outlined),
+    label: Text(
+      isOpeningChat ? 'Opening chat...' : 'Message',
+    ),
+  ),
+),
+        
         const SizedBox(height: 20),
         const Text(
           'Posts',
