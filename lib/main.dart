@@ -2216,15 +2216,43 @@ class _DirectMessagesScreenState
                       color: AppColors.muted,
                     ),
                   ),
-                  trailing: Text(
-                    _formatTime(
-                      conversation['created_at']?.toString(),
-                    ),
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 10,
-                    ),
-                  ),
+                  
+trailing: Column(
+  mainAxisAlignment: MainAxisAlignment.center,
+  crossAxisAlignment: CrossAxisAlignment.end,
+  children: [
+    Text(
+      _formatTime(
+        conversation['created_at']?.toString(),
+      ),
+      style: const TextStyle(
+        color: AppColors.muted,
+        fontSize: 10,
+      ),
+    ),
+    const SizedBox(height: 6),
+    if ((conversation['unread_count'] as int? ?? 0) > 0)
+      Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 7,
+          vertical: 3,
+        ),
+        decoration: const BoxDecoration(
+          color: AppColors.emeraldDark,
+          shape: BoxShape.circle,
+        ),
+        child: Text(
+          '${conversation['unread_count']}',
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+  ],
+),
+                  
                   onTap: () => _openConversation(conversation),
                 );
               }),
