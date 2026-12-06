@@ -148,14 +148,34 @@ Future<void> _markConversationAsRead() async {
                               : Colors.grey.shade300,
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: Text(
-                          message['content']?.toString() ?? '',
-                          style: TextStyle(
-                            color: isMine
-                                ? Colors.white
-                                : Colors.black87,
-                          ),
-                        ),
+                      
+child: Column(
+  mainAxisSize: MainAxisSize.min,
+  crossAxisAlignment: CrossAxisAlignment.end,
+  children: [
+    Text(
+      message['content']?.toString() ?? '',
+      style: TextStyle(
+        color: isMine
+            ? Colors.white
+            : Colors.black87,
+      ),
+    ),
+    if (isMine && message['read_at'] != null)
+      const Padding(
+        padding: EdgeInsets.only(top: 4),
+        child: Text(
+          'Seen',
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+  ],
+),
+                        
                       ),
                     );
                   },
