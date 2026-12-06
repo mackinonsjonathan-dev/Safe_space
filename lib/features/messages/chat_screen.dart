@@ -62,32 +62,27 @@ class _ChatScreenState extends State<ChatScreen> {
       }
     }
   }
+  @override
+void initState() {
+  super.initState();
+  _markConversationAsRead();
+}
+
+Future<void> _markConversationAsRead() async {
+  try {
+    await _messageService.markConversationAsRead(
+      widget.conversationId,
+    );
+  } catch (error) {
+    debugPrint('Could not mark messages as read: $error');
+  }
+}
 
   @override
   void dispose() {
     _messageController.dispose();
     super.dispose();
   }
-  // Mark all received messages in a conversation as read.
-Future<void> markConversationAsRead(
-  String conversationId,
-) async {
-  final userId = _currentUserId;
-
-  try {
-    await _client
-        .from('messages')
-        .update({
-          'read_at': DateTime.now().toUtc().toIso8601String(),
-        })
-        .eq('conversation_id', conversationId)
-        .neq('sender_id', userId)
-        .isFilter('read_at', null);
-  } catch (error) {
-    throw Exception('Failed to mark conversation as read: $error');
-  }
-}
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
