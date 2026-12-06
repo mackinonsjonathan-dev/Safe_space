@@ -103,9 +103,17 @@ class MessageService {
               .order('created_at', ascending: false)
               .limit(1)
               .maybeSingle();
+          
+          final unreadMessages = await _client
+    .from('messages')
+    .select('id')
+    .eq('conversation_id', conversation['id'])
+    .neq('sender_id', userId)
+    .isFilter('read_at', null);
 
           return {
             'id': conversation['id'].toString(),
+            'unread_count': unreadMessages.length,
             'other_user_id': otherUserId,
             'name': profile?['display_name'] ??
                 profile?['username'] ??
