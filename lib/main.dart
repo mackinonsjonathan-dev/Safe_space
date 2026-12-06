@@ -2051,26 +2051,69 @@ class _ResourcesHubScreenState extends State<ResourcesHubScreen> {
 // DIRECT MESSAGES
 // ============================================================
 
-class DirectMessagesScreen extends StatelessWidget {
+
+class DirectMessagesScreen extends StatefulWidget {
   const DirectMessagesScreen({super.key});
 
-  final List<Map<String, String>> conversations = const [
-    {
-      'name': 'Community Support',
-      'message': 'Welcome to Safe Space.',
-      'time': '9:30 AM',
-    },
-    {
-      'name': 'Mechanics Community',
-      'message': 'Share your technical questions here.',
-      'time': 'Yesterday',
-    },
-    {
-      'name': 'Business Network',
-      'message': 'Let us share business ideas.',
-      'time': 'Monday',
-    },
-  ];
+  @override
+  State<DirectMessagesScreen> createState() =>
+      _DirectMessagesScreenState();
+}
+
+class _DirectMessagesScreenState
+    extends State<DirectMessagesScreen> {
+  final MessageService _messageService = MessageService();
+
+  late Future<List<Map<String, dynamic>>> _inboxFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadInbox();
+  }
+
+  void _loadInbox() {
+    _inboxFuture = _messageService.fetchInbox();
+  }
+
+  String _formatTime(String? value) {
+    if (value == null) return '';
+
+    final date = DateTime.tryParse(value)?.toLocal();
+    if (date == null) return '';
+
+    final now = DateTime.now();
+
+    if (date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day) {
+      final hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
+      final minute = date.minute.toString().padLeft(2, '0');
+      final period = date.hour >= 12 ? 'PM' : 'AM';
+
+      return '$hour:$minute $period';
+    }
+
+    return '${date.day}/${date.month}/${date.year}';
+  }
+
+  void _openConversation(Map<String, dynamic> conversation) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ChatScreen(
+          conversationId: conversation['id'].toString(),
+          otherUserName: conversation['name'].toString(),
+        ),
+      ),
+    ).then((_) {
+      if (!mounted) return;
+
+      setState(() {
+        _loadInbox();
+      });
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -2083,75 +2126,116 @@ class DirectMessagesScreen extends StatelessWidget {
         actions: [
           IconButton(
             onPressed: () {
-              showMessage(
-                context,
-                'Messaging will be connected to the backend later.',
-              );
+              setState(() {
+                _loadInbox();
+              });
             },
-            icon: const Icon(Icons.edit_square),
+            icon: const Icon(Icons.refresh),
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          const Text(
-            'Your conversations',
-            style: TextStyle(
-              color: AppColors.muted,
-              fontSize: 13,
-            ),
-          ),
-          const SizedBox(height: 15),
-          ...conversations.map(
-            (conversation) => ListTile(
-              contentPadding: const EdgeInsets.symmetric(vertical: 6),
-              leading: const CircleAvatar(
-                backgroundColor: AppColors.emeraldDark,
-                child: Icon(Icons.person, color: Colors.white),
-              ),
-              title: Text(
-                conversation['name']!,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              subtitle: Text(
-                conversation['message']!,
-                style: const TextStyle(color:
-                                       AppColors.muted),
-              ),
-              trailing: Text(
-                conversation['time']!,
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 10,
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _inboxFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  'Could not load conversations.\n${snapshot.error}',
+                  textAlign: TextAlign.center,
                 ),
               ),
-              onTap: () {
-                showMessage(
-                  context,
-                  'This is demo conversation data. Live messaging '
-                  'is not connected yet.',
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 25),
-          const Center(
-            child: Text(
-              'Real conversations will appear here when messaging '
-              'is connected.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.muted,
-                 fontSize: 12,
+            );
+          }
+
+          final conversations = snapshot.data ?? [];
+
+          if (conversations.isEmpty) {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  'No conversations yet.\n'
+                  'Visit a member profile and tap Message to start chatting.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.muted),
+                ),
               ),
-            ),
-          ),
-        ],
+            );
+          }
+
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              const Text(
+                'Your conversations',
+                style: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 15),
+              ...conversations.map((conversation) {
+                final avatarUrl =
+                    conversation['avatar_url']?.toString();
+
+                return ListTile(
+                  contentPadding:
+                      const EdgeInsets.symmetric(vertical: 6),
+                  leading: CircleAvatar(
+                    backgroundColor: AppColors.emeraldDark,
+                    backgroundImage:
+                        avatarUrl != null && avatarUrl.isNotEmpty
+                            ? NetworkImage(avatarUrl)
+                            : null,
+                    child: avatarUrl == null || avatarUrl.isEmpty
+                        ? const Icon(
+                            Icons.person,
+                            color: Colors.white,
+                          )
+                        : null,
+                  ),
+                  title: Text(
+                    conversation['name'].toString(),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  subtitle: Text(
+                    conversation['last_message'].toString(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                    ),
+                  ),
+                  trailing: Text(
+                    _formatTime(
+                      conversation['created_at']?.toString(),
+                    ),
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 10,
+                    ),
+                  ),
+                  onTap: () => _openConversation(conversation),
+                );
+              }),
+            ],
+          );
+        },
       ),
     );
   }
 }
+
 
 // ============================================================
 // NOTIFICATIONS
