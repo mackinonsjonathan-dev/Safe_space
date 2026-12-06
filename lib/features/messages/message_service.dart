@@ -75,6 +75,58 @@ class MessageService {
     }
   }
 
+  
+  // Fetch conversations with the other user's profile and latest message.
+  Future<List<Map<String, dynamic>>> fetchInbox() async {
+    final userId = _currentUserId;
+
+    try {
+      final conversations = await fetchConversations();
+
+      final inbox = await Future.wait(
+        conversations.map((conversation) async {
+          final otherUserId =
+              conversation['user_one_id'] == userId
+                  ? conversation['user_two_id'].toString()
+                  : conversation['user_one_id'].toString();
+
+          final profile = await _client
+              .from('profiles')
+              .select('username, display_name, avatar_url')
+              .eq('id', otherUserId)
+              .maybeSingle();
+
+          final latestMessage = await _client
+              .from('messages')
+              .select('content, created_at')
+              .eq('conversation_id', conversation['id'])
+              .order('created_at', ascending: false)
+              .limit(1)
+              .maybeSingle();
+
+          return {
+            'id': conversation['id'].toString(),
+            'other_user_id': otherUserId,
+            'name': profile?['display_name'] ??
+                profile?['username'] ??
+                'Member',
+            'avatar_url': profile?['avatar_url'],
+            'last_message':
+                latestMessage?['content'] ?? 'Start a conversation',
+            'created_at':
+                latestMessage?['created_at'] ??
+                conversation['created_at'],
+          };
+        }),
+      );
+
+      return inbox;
+    } catch (error) {
+      throw Exception('Failed to fetch inbox: $error');
+    }
+  }
+  
+
   // Fetch messages belonging to one conversation.
   Future<List<Map<String, dynamic>>> fetchMessages(
     String conversationId,
