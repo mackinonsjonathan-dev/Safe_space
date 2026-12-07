@@ -18,6 +18,7 @@ import 'dart:async';
 import 'features/auth/update_password_screen.dart';
 import 'features/messages/message_service.dart';
 import 'features/messages/chat_screen.dart';
+import 'features/messages/new_message_screen.dart';
 
 
 Future<void> main() async {
@@ -2124,15 +2125,33 @@ class _DirectMessagesScreenState
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
-          IconButton(
-            onPressed: () {
-              setState(() {
-                _loadInbox();
-              });
-            },
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
+  IconButton(
+    onPressed: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const NewMessageScreen(),
+        ),
+      ).then((_) {
+        if (!mounted) return;
+
+        setState(() {
+          _loadInbox();
+        });
+      });
+    },
+    icon: const Icon(Icons.edit_square),
+    tooltip: 'New message',
+  ),
+  IconButton(
+    onPressed: () {
+      setState(() {
+        _loadInbox();
+      });
+    },
+    icon: const Icon(Icons.refresh),
+  ),
+],
       ),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _inboxFuture,
