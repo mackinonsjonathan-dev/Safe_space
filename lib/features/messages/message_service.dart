@@ -56,6 +56,34 @@ class MessageService {
     }
   }
 
+  // Search for members to start a new conversation.
+  Future<List<Map<String, dynamic>>> searchMembers(
+    String query,
+  ) async {
+    final userId = _currentUserId;
+    final searchQuery = query.trim();
+
+    if (searchQuery.isEmpty) {
+      return [];
+    }
+
+    try {
+      final response = await _client
+          .from('profiles')
+          .select('id, username, display_name, avatar_url')
+          .neq('id', userId)
+          .or(
+            'username.ilike.%$searchQuery%,'
+            'display_name.ilike.%$searchQuery%',
+          )
+          .limit(20);
+
+      return List<Map<String, dynamic>>.from(response);
+    } catch (error) {
+      throw Exception('Failed to search members: $error');
+    }
+  }
+  
   // Fetch conversations belonging to the current user.
   Future<List<Map<String, dynamic>>> fetchConversations() async {
     final userId = _currentUserId;
