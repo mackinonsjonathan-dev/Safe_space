@@ -1,0 +1,115 @@
+
+import 'dart:async';
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../core/supabase_service.dart';
+
+class PresenceService {
+  final SupabaseClient _client = SupabaseService.client;
+
+  RealtimeChannel? _channel;
+
+  final StreamController<Set<String>> _onlineUsersController =
+      StreamController<Set<String>>.broadcast();
+
+  Stream<Set<String>> get onlineUsers =>
+      _onlineUsersController.stream;
+
+  // Publish the current online users from Realtime Presence.
+  void _publishOnlineUsers() {
+    final channel = _channel;
+
+    if (channel == null || _onlineUsersController.isClosed) {
+      return;
+    }
+
+    final onlineUsers = <String>{};
+
+    for (final state in channel.presenceState()) {
+      for (final presence in state.presences) {
+        final userId = presence.payload['user_id']?.toString();
+
+        if (userId != null) {
+          onlineUsers.add(userId);
+        }
+      }
+    }
+
+    _onlineUsersController.add(onlineUsers);
+  }
+
+  // Connect to the shared online-presence channel.
+  Future<void> connect() async {
+    if (_channel != null) return;
+
+    final user = _client.auth.currentUser;
+
+    if (user == null) {
+      throw Exception('You must be logged in.');
+    }
+
+    final profile = await _client
+        .from('profiles')
+        .select('show_online_status')
+        .eq('id', user.id)
+        .maybeSingle();
+
+    final showOnlineStatus =
+        profile?['show_online_status'] as bool? ?? true;
+
+    final channel = _client.channel(
+      'safe-space-online-users',
+      opts: const RealtimeChannelConfig(
+        private: true,
+      ),
+    );
+
+    _channel = channel;
+
+    channel
+        .onPresenceSync((_) {
+          _publishOnlineUsers();
+        })
+        .onPresenceJoin((_) {
+          _publishOnlineUsers();
+        })
+        .onPresenceLeave((_) {
+          _publishOnlineUsers();
+        })
+        .subscribe((status, error) async {
+          if (status == RealtimeSubscribeStatus.subscribed) {
+            if (showOnlineStatus) {
+              await channel.track({
+                'user_id': user.id,
+                'online_at':
+                    DateTime.now().toUtc().toIso8601String(),
+              });
+            }
+
+            _publishOnlineUsers();
+          }
+        });
+  }
+
+  // Disconnect from the presence channel.
+  Future<void> disconnect() async {
+    final channel = _channel;
+
+    if (channel == null) return;
+
+    _channel = null;
+
+    try {
+      await channel.untrack();
+    } catch (_) {
+      // The connection may already have been lost.
+    }
+
+    await _client.removeChannel(channel);
+
+    if (!_onlineUsersController.isClosed) {
+      _onlineUsersController.add({});
+    }
+  }
+}
