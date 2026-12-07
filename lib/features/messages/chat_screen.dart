@@ -62,6 +62,19 @@ class _ChatScreenState extends State<ChatScreen> {
       }
     }
   }
+  String _formatMessageTime(String? value) {
+  if (value == null) return '';
+
+  final date = DateTime.tryParse(value)?.toLocal();
+
+  if (date == null) return '';
+
+  final hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
+  final minute = date.minute.toString().padLeft(2, '0');
+  final period = date.hour >= 12 ? 'PM' : 'AM';
+
+  return '$hour:$minute $period';
+  }
   @override
 void initState() {
   super.initState();
