@@ -165,28 +165,44 @@ Future<void> _markConversationAsRead() async {
 child: Column(
   mainAxisSize: MainAxisSize.min,
   crossAxisAlignment: CrossAxisAlignment.end,
-  children: [
-    Text(
-      message['content']?.toString() ?? '',
-      style: TextStyle(
-        color: isMine
-            ? Colors.white
-            : Colors.black87,
-      ),
+  
+children: [
+  Text(
+    message['content']?.toString() ?? '',
+    style: TextStyle(
+      color: isMine
+          ? Colors.white
+          : Colors.black87,
     ),
-    if (isMine && message['read_at'] != null)
-      const Padding(
-        padding: EdgeInsets.only(top: 4),
-        child: Text(
-          'Seen',
-          style: TextStyle(
-            color: Colors.white70,
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-          ),
+  ),
+
+  const SizedBox(height: 4),
+
+  Text(
+    _formatMessageTime(
+      message['created_at']?.toString(),
+    ),
+    style: TextStyle(
+      color: isMine
+          ? Colors.white70
+          : Colors.black54,
+      fontSize: 10,
+    ),
+  ),
+
+  if (isMine && message['read_at'] != null)
+    const Padding(
+      padding: EdgeInsets.only(top: 4),
+      child: Text(
+        'Seen',
+        style: TextStyle(
+          color: Colors.white70,
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
         ),
       ),
-  ],
+    ),
+],
 ),
                         
                       ),
