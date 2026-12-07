@@ -19,6 +19,7 @@ import 'features/auth/update_password_screen.dart';
 import 'features/messages/message_service.dart';
 import 'features/messages/chat_screen.dart';
 import 'features/messages/new_message_screen.dart';
+import 'features/messages/presence_service.dart';
 
 
 Future<void> main() async {
@@ -286,6 +287,7 @@ class _MainNavigationContainerState
 
   List<PostItem> posts = [];
   final PostService postService = PostService();
+  final PresenceService _presenceService = PresenceService();
   // Feed pagination state
 static const int _postPageSize = 20;
 
@@ -297,6 +299,9 @@ bool _hasMorePosts = true;
   @override
 void initState() {
   super.initState();
+  _presenceService.connect().catchError((error) {
+  debugPrint('Presence connection failed: $error');
+});
   loadData().then((_) {
     loadPostsFromSupabase();
   });
