@@ -2227,19 +2227,42 @@ class _DirectMessagesScreenState
                 return ListTile(
                   contentPadding:
                       const EdgeInsets.symmetric(vertical: 6),
-                  leading: CircleAvatar(
-                    backgroundColor: AppColors.emeraldDark,
-                    backgroundImage:
-                        avatarUrl != null && avatarUrl.isNotEmpty
-                            ? NetworkImage(avatarUrl)
-                            : null,
-                    child: avatarUrl == null || avatarUrl.isEmpty
-                        ? const Icon(
-                            Icons.person,
-                            color: Colors.white,
-                          )
-                        : null,
-                  ),
+                  leading: Stack(
+  children: [
+    CircleAvatar(
+      backgroundColor: AppColors.emeraldDark,
+      backgroundImage:
+          avatarUrl != null && avatarUrl.isNotEmpty
+              ? NetworkImage(avatarUrl)
+              : null,
+      child: avatarUrl == null || avatarUrl.isEmpty
+          ? const Icon(
+              Icons.person,
+              color: Colors.white,
+            )
+          : null,
+    ),
+    if (onlineUsers.contains(
+      conversation['other_user_id']?.toString(),
+    ))
+      Positioned(
+        right: 0,
+        bottom: 0,
+        child: Container(
+          width: 13,
+          height: 13,
+          decoration: BoxDecoration(
+            color: Colors.green,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              width: 2,
+            ),
+          ),
+        ),
+      ),
+  ],
+),
                   title: Text(
                     conversation['name'].toString(),
                     style: const TextStyle(
