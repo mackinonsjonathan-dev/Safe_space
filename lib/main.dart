@@ -657,6 +657,11 @@ await prefs.setString(
       ),
     );
   }
+  @override
+void dispose() {
+  _presenceService.disconnect();
+  super.dispose();
+}
 }
 
 // ============================================================
