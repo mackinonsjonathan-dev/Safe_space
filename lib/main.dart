@@ -2074,6 +2074,9 @@ class DirectMessagesScreen extends StatefulWidget {
 class _DirectMessagesScreenState
     extends State<DirectMessagesScreen> {
   final MessageService _messageService = MessageService();
+  final PresenceService _presenceService = PresenceService();
+  Stream<Set<String>> get _onlineUsers =>
+    _presenceService.onlineUsers;
 
   late Future<List<Map<String, dynamic>>> _inboxFuture;
 
