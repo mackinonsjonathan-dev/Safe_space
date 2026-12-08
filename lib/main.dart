@@ -2203,8 +2203,14 @@ class _DirectMessagesScreenState
             );
           }
 
-          return ListView(
-            padding: const EdgeInsets.all(16),
+          return StreamBuilder<Set<String>>(
+  stream: _onlineUsers,
+  initialData: _presenceService.currentOnlineUsers,
+  builder: (context, presenceSnapshot) {
+    final onlineUsers = presenceSnapshot.data ?? {};
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
             children: [
               const Text(
                 'Your conversations',
@@ -2291,7 +2297,9 @@ trailing: Column(
             ],
           );
         },
-      ),
+       );
+      },
+     ),
     );
   }
 }
