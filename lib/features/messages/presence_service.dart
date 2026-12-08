@@ -18,6 +18,9 @@ class PresenceService {
 
   final StreamController<Set<String>> _onlineUsersController =
       StreamController<Set<String>>.broadcast();
+  Set<String> _latestOnlineUsers = {};
+
+Set<String> get currentOnlineUsers => _latestOnlineUsers;
 
   Stream<Set<String>> get onlineUsers =>
       _onlineUsersController.stream;
@@ -42,7 +45,8 @@ class PresenceService {
       }
     }
 
-    _onlineUsersController.add(onlineUsers);
+    _latestOnlineUsers = onlineUsers;
+_onlineUsersController.add(_latestOnlineUsers);
   }
 
   // Connect to the shared online-presence channel.
@@ -115,7 +119,8 @@ class PresenceService {
     await _client.removeChannel(channel);
 
     if (!_onlineUsersController.isClosed) {
-      _onlineUsersController.add({});
+      _latestOnlineUsers = {};
+_onlineUsersController.add(_latestOnlineUsers);
     }
   }
 }
