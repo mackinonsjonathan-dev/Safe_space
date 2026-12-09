@@ -2124,6 +2124,34 @@ class _DirectMessagesScreenState
 
     return '${date.day}/${date.month}/${date.year}';
   }
+  String _formatLastSeen(String? value) {
+  if (value == null) return 'Offline';
+
+  final lastSeen = DateTime.tryParse(value)?.toLocal();
+
+  if (lastSeen == null) return 'Offline';
+
+  final difference = DateTime.now().difference(lastSeen);
+
+  if (difference.inSeconds < 60) {
+    return 'Last seen just now';
+  }
+
+  if (difference.inMinutes < 60) {
+    return 'Last seen ${difference.inMinutes}m ago';
+  }
+
+  if (difference.inHours < 24) {
+    return 'Last seen ${difference.inHours}h ago';
+  }
+
+  if (difference.inDays < 7) {
+    return 'Last seen ${difference.inDays}d ago';
+  }
+
+  return 'Last seen ${lastSeen.day}/'
+      '${lastSeen.month}/${lastSeen.year}';
+  }
 
   void _openConversation(Map<String, dynamic> conversation) {
     Navigator.push(
