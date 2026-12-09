@@ -274,7 +274,8 @@ class MainNavigationContainer extends StatefulWidget {
 }
 
 class _MainNavigationContainerState
-    extends State<MainNavigationContainer> {
+    extends State<MainNavigationContainer>
+    with WidgetsBindingObserver {
   int currentIndex = 0;
   bool profileLoaded = false;
 
@@ -299,6 +300,7 @@ bool _hasMorePosts = true;
   @override
 void initState() {
   super.initState();
+  WidgetsBinding.instance.addObserver(this);
   _presenceService.connect().catchError((error) {
   debugPrint('Presence connection failed: $error');
 });
@@ -658,7 +660,19 @@ await prefs.setString(
     );
   }
   @override
+void didChangeAppLifecycleState(AppLifecycleState state) {
+  if (state == AppLifecycleState.paused ||
+      state == AppLifecycleState.hidden) {
+    _presenceService.disconnect();
+  } else if (state == AppLifecycleState.resumed) {
+    _presenceService.connect().catchError((error) {
+      debugPrint('Presence reconnection failed: $error');
+    });
+  }
+}
+  @override
 void dispose() {
+  WidgetsBinding.instance.removeObserver(this);
   _presenceService.disconnect();
   super.dispose();
 }
