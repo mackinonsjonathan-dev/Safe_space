@@ -1,6 +1,7 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -2091,14 +2092,33 @@ class _DirectMessagesScreenState
   final PresenceService _presenceService = PresenceService();
   Stream<Set<String>> get _onlineUsers =>
     _presenceService.onlineUsers;
+  late StreamSubscription<Set<String>> _presenceSubscription;
+
+Set<String> _previousOnlineUsers = {};
 
   late Future<List<Map<String, dynamic>>> _inboxFuture;
 
   @override
-  void initState() {
-    super.initState();
-    _loadInbox();
-  }
+void initState() {
+  super.initState();
+  _loadInbox();
+
+  _previousOnlineUsers =
+      _presenceService.currentOnlineUsers;
+
+  _presenceSubscription = _onlineUsers.listen((onlineUsers) {
+    final wentOffline =
+        _previousOnlineUsers.difference(onlineUsers);
+
+    _previousOnlineUsers = onlineUsers;
+
+    if (wentOffline.isNotEmpty && mounted) {
+      setState(() {
+        _loadInbox();
+      });
+    }
+  });
+}
 
   void _loadInbox() {
     _inboxFuture = _messageService.fetchInbox();
@@ -2386,6 +2406,11 @@ trailing: Column(
      ),
     );
   }
+  @override
+void dispose() {
+  _presenceSubscription.cancel();
+  super.dispose();
+}
 }
 
 
