@@ -15,6 +15,7 @@ class PresenceService {
   final SupabaseClient _client = SupabaseService.client;
 
   RealtimeChannel? _channel;
+  bool _showOnlineStatus = true;
 
   final StreamController<Set<String>> _onlineUsersController =
       StreamController<Set<String>>.broadcast();
@@ -65,8 +66,8 @@ _onlineUsersController.add(_latestOnlineUsers);
         .eq('id', user.id)
         .maybeSingle();
 
-    final showOnlineStatus =
-        profile?['show_online_status'] as bool? ?? true;
+    _showOnlineStatus =
+    profile?['show_online_status'] as bool? ?? true;
 
     final channel = _client.channel(
       'safe-space-online-users',
@@ -89,7 +90,7 @@ _onlineUsersController.add(_latestOnlineUsers);
         })
         .subscribe((status, error) async {
           if (status == RealtimeSubscribeStatus.subscribed) {
-            if (showOnlineStatus) {
+            if (_showOnlineStatus) {
               await channel.track({
                 'user_id': user.id,
                 'online_at':
@@ -101,6 +102,21 @@ _onlineUsersController.add(_latestOnlineUsers);
           }
         });
   }
+  // Update the member's last-seen timestamp.
+Future<void> updateLastSeen() async {
+  if (!_showOnlineStatus) return;
+
+  final user = _client.auth.currentUser;
+
+  if (user == null) return;
+
+  await _client
+      .from('profiles')
+      .update({
+        'last_seen_at': DateTime.now().toUtc().toIso8601String(),
+      })
+      .eq('id', user.id);
+}
 
   // Disconnect from the presence channel.
   Future<void> disconnect() async {
@@ -109,6 +125,11 @@ _onlineUsersController.add(_latestOnlineUsers);
     if (channel == null) return;
 
     _channel = null;
+    try {
+  await updateLastSeen();
+} catch (error) {
+  // Keep disconnect working if the timestamp update fails.
+    }
 
     try {
       await channel.untrack();
