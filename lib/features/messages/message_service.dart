@@ -120,7 +120,10 @@ class MessageService {
 
           final profile = await _client
               .from('profiles')
-              .select('username, display_name, avatar_url')
+              .select(
+              'username, display_name, avatar_url, '
+              'last_seen_at, show_online_status',
+)
               .eq('id', otherUserId)
               .maybeSingle();
 
@@ -133,11 +136,11 @@ class MessageService {
               .maybeSingle();
           
           final unreadMessages = await _client
-    .from('messages')
-    .select('id')
-    .eq('conversation_id', conversation['id'])
-    .neq('sender_id', userId)
-    .isFilter('read_at', null);
+          .from('messages')
+          .select('id')
+          .eq('conversation_id', conversation['id'])
+          .neq('sender_id', userId)
+          .isFilter('read_at', null);
 
           return {
             'id': conversation['id'].toString(),
@@ -146,7 +149,9 @@ class MessageService {
             'name': profile?['display_name'] ??
                 profile?['username'] ??
                 'Member',
-            'avatar_url': profile?['avatar_url'],
+            'last_seen_at': profile?['last_seen_at'],
+            'show_online_status':
+             profile?['show_online_status'] ?? true,
             'last_message':
                 latestMessage?['content'] ?? 'Start a conversation',
             'created_at':
