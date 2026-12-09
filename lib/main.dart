@@ -2311,14 +2311,33 @@ class _DirectMessagesScreenState
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  subtitle: Text(
-                    conversation['last_message'].toString(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                    ),
-                  ),
+                  subtitle: Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Text(
+      conversation['last_message'].toString(),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(
+        color: AppColors.muted,
+      ),
+    ),
+    if (conversation['show_online_status'] == true &&
+        !onlineUsers.contains(
+          conversation['other_user_id']?.toString(),
+        ))
+      Text(
+        _formatLastSeen(
+          conversation['last_seen_at']?.toString(),
+        ),
+        style: const TextStyle(
+          color: AppColors.muted,
+          fontSize: 11,
+        ),
+      ),
+  ],
+),
                   
 trailing: Column(
   mainAxisAlignment: MainAxisAlignment.center,
