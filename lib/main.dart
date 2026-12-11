@@ -1150,10 +1150,32 @@ final liked = currentUserId != null &&
                     ],
                   ),
                 ),
-                const Icon(
-                  Icons.more_horiz,
-                  color: AppColors.muted,
-                ),
+                  PopupMenuButton<String>(
+  icon: const Icon(
+    Icons.more_horiz,
+    color: AppColors.muted,
+  ),
+  onSelected: (value) {
+    if (value == 'report') {
+      // Reporting will be implemented next.
+    }
+  },
+  itemBuilder: (context) => [
+    const PopupMenuItem<String>(
+      value: 'report',
+      child: Row(
+        children: [
+          Icon(
+            Icons.flag_outlined,
+            color: Colors.redAccent,
+          ),
+          SizedBox(width: 10),
+          Text('Report post'),
+        ],
+      ),
+    ),
+  ],
+),
               ],
             ),
             const SizedBox(height: 14),
