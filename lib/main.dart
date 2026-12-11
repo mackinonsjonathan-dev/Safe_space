@@ -1099,6 +1099,138 @@ class PostCard extends StatelessWidget {
     required this.onOpen,
     required this.onAuthorTap,
   });
+  Future<void> _showReportDialog(BuildContext context) async {
+  final detailsController = TextEditingController();
+
+  String selectedReason = 'Harassment or bullying';
+  bool isSubmitting = false;
+
+  final reasons = [
+    'Harassment or bullying',
+    'Hate speech',
+    'Violence or threats',
+    'Spam or misleading content',
+    'Inappropriate content',
+    'Other',
+  ];
+
+  await showDialog(
+    context: context,
+    builder: (dialogContext) {
+      return StatefulBuilder(
+        builder: (context, setDialogState) {
+          return AlertDialog(
+            title: const Text('Report post'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Why are you reporting this post?',
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: selectedReason,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Reason',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: reasons.map((reason) {
+                    return DropdownMenuItem<String>(
+                      value: reason,
+                      child: Text(reason),
+                    );
+                  }).toList(),
+                  onChanged: isSubmitting
+                      ? null
+                      : (value) {
+                          if (value != null) {
+                            setDialogState(() {
+                              selectedReason = value;
+                            });
+                          }
+                        },
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: detailsController,
+                  maxLines: 3,
+                  maxLength: 500,
+                  decoration: const InputDecoration(
+                    labelText: 'Additional details (optional)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: isSubmitting
+                    ? null
+                    : () => Navigator.pop(dialogContext),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: isSubmitting
+                    ? null
+                    : () async {
+                        setDialogState(() {
+                          isSubmitting = true;
+                        });
+
+                        try {
+                          await ReportService().reportPost(
+                            postId: post.id,
+                            reason: selectedReason,
+                            details: detailsController.text.trim().isEmpty
+                                ? null
+                                : detailsController.text.trim(),
+                          );
+
+                          if (!dialogContext.mounted) return;
+
+                          Navigator.pop(dialogContext);
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Thank you. Your report was submitted.',
+                              ),
+                            ),
+                          );
+                        } catch (error) {
+                          setDialogState(() {
+                            isSubmitting = false;
+                          });
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Could not submit report: $error',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                child: isSubmitting
+                    ? const SizedBox(
+                        height: 18,
+                        width: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : const Text('Submit report'),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+
+  detailsController.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1360,138 +1492,7 @@ class _VideoPostPlayerState extends State<VideoPostPlayer> {
     controller.dispose();
     super.dispose();
   }
-  Future<void> _showReportDialog(BuildContext context) async {
-  final detailsController = TextEditingController();
-
-  String selectedReason = 'Harassment or bullying';
-  bool isSubmitting = false;
-
-  final reasons = [
-    'Harassment or bullying',
-    'Hate speech',
-    'Violence or threats',
-    'Spam or misleading content',
-    'Inappropriate content',
-    'Other',
-  ];
-
-  await showDialog(
-    context: context,
-    builder: (dialogContext) {
-      return StatefulBuilder(
-        builder: (context, setDialogState) {
-          return AlertDialog(
-            title: const Text('Report post'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Why are you reporting this post?',
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  value: selectedReason,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Reason',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: reasons.map((reason) {
-                    return DropdownMenuItem<String>(
-                      value: reason,
-                      child: Text(reason),
-                    );
-                  }).toList(),
-                  onChanged: isSubmitting
-                      ? null
-                      : (value) {
-                          if (value != null) {
-                            setDialogState(() {
-                              selectedReason = value;
-                            });
-                          }
-                        },
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: detailsController,
-                  maxLines: 3,
-                  maxLength: 500,
-                  decoration: const InputDecoration(
-                    labelText: 'Additional details (optional)',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: isSubmitting
-                    ? null
-                    : () => Navigator.pop(dialogContext),
-                child: const Text('Cancel'),
-              ),
-              ElevatedButton(
-                onPressed: isSubmitting
-                    ? null
-                    : () async {
-                        setDialogState(() {
-                          isSubmitting = true;
-                        });
-
-                        try {
-                          await ReportService().reportPost(
-                            postId: post.id,
-                            reason: selectedReason,
-                            details: detailsController.text.trim().isEmpty
-                                ? null
-                                : detailsController.text.trim(),
-                          );
-
-                          if (!dialogContext.mounted) return;
-
-                          Navigator.pop(dialogContext);
-
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Thank you. Your report was submitted.',
-                              ),
-                            ),
-                          );
-                        } catch (error) {
-                          setDialogState(() {
-                            isSubmitting = false;
-                          });
-
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Could not submit report: $error',
-                              ),
-                            ),
-                          );
-                        }
-                      },
-                child: isSubmitting
-                    ? const SizedBox(
-                        height: 18,
-                        width: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : const Text('Submit report'),
-              ),
-            ],
-          );
-        },
-      );
-    },
-  );
-
-  detailsController.dispose();
-  }
+  
 
   @override
   Widget build(BuildContext context) {
