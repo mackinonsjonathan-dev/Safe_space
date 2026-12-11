@@ -85,6 +85,125 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
     }
   }
+  Future<void> _showChangePasswordDialog() async {
+  final passwordController = TextEditingController();
+  final confirmController = TextEditingController();
+
+  String? errorMessage;
+  bool isSaving = false;
+
+  await showDialog(
+    context: context,
+    builder: (dialogContext) {
+      return StatefulBuilder(
+        builder: (context, setDialogState) {
+          return AlertDialog(
+            title: const Text('Change password'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: passwordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'New password',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: confirmController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Confirm new password',
+                  ),
+                ),
+                if (errorMessage != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    errorMessage!,
+                    style: const TextStyle(color: Colors.red),
+                  ),
+                ],
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: isSaving
+                    ? null
+                    : () => Navigator.pop(dialogContext),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: isSaving
+                    ? null
+                    : () async {
+                        final password = passwordController.text.trim();
+                        final confirmation =
+                            confirmController.text.trim();
+
+                        if (password.isEmpty || confirmation.isEmpty) {
+                          setDialogState(() {
+                            errorMessage = 'Please fill in both fields.';
+                          });
+                          return;
+                        }
+
+                        if (password != confirmation) {
+                          setDialogState(() {
+                            errorMessage = 'Passwords do not match.';
+                          });
+                          return;
+                        }
+
+                        setDialogState(() {
+                          isSaving = true;
+                          errorMessage = null;
+                        });
+
+                        try {
+                          await _client.auth.updateUser(
+                            UserAttributes(password: password),
+                          );
+
+                          if (!mounted) return;
+
+                          Navigator.pop(dialogContext);
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Password updated successfully.',
+                              ),
+                            ),
+                          );
+                        } catch (error) {
+                          setDialogState(() {
+                            isSaving = false;
+                            errorMessage =
+                                'Password update failed: $error';
+                          });
+                        }
+                      },
+                child: isSaving
+                    ? const SizedBox(
+                        height: 18,
+                        width: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : const Text('Update password'),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+
+  passwordController.dispose();
+  confirmController.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -106,6 +225,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   secondary: const Icon(Icons.circle_outlined),
                 ),
+                const Divider(),
+
+ListTile(
+  leading: const Icon(Icons.lock_outline),
+  title: const Text('Change password'),
+  subtitle: const Text('Update your account password'),
+  trailing: const Icon(Icons.chevron_right),
+  onTap: _showChangePasswordDialog,
+),
                 if (_isSaving)
                   const LinearProgressIndicator(),
               ],
