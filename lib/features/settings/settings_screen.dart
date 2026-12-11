@@ -85,7 +85,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
     }
   }
-  Future<void> _showChangePasswordDialog() async {
+  
+Future<void> _showChangePasswordDialog() async {
+  final currentPasswordController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmController = TextEditingController();
 
@@ -102,6 +104,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                TextField(
+                  controller: currentPasswordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Current password',
+                  ),
+                ),
+                const SizedBox(height: 12),
                 TextField(
                   controller: passwordController,
                   obscureText: true,
@@ -137,13 +147,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onPressed: isSaving
                     ? null
                     : () async {
-                        final password = passwordController.text.trim();
-                        final confirmation =
-                            confirmController.text.trim();
+                        final currentPassword =
+                            currentPasswordController.text;
+                        final password = passwordController.text;
+                        final confirmation = confirmController.text;
 
-                        if (password.isEmpty || confirmation.isEmpty) {
+                        if (currentPassword.isEmpty ||
+                            password.isEmpty ||
+                            confirmation.isEmpty) {
                           setDialogState(() {
-                            errorMessage = 'Please fill in both fields.';
+                            errorMessage = 'Please fill in all fields.';
                           });
                           return;
                         }
@@ -162,7 +175,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                         try {
                           await _client.auth.updateUser(
-                            UserAttributes(password: password),
+                            UserAttributes(
+                              password: password,
+                              currentPassword: currentPassword,
+                            ),
                           );
 
                           if (!mounted) return;
@@ -201,9 +217,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     },
   );
 
+  currentPasswordController.dispose();
   passwordController.dispose();
   confirmController.dispose();
-  }
+}
+  
+                          
+
+  
 
   @override
   Widget build(BuildContext context) {
