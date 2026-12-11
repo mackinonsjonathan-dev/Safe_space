@@ -117,6 +117,35 @@ Future<void> updateLastSeen() async {
       })
       .eq('id', user.id);
 }
+  Future<void> setOnlineStatus(bool enabled) async {
+  final user = _client.auth.currentUser;
+
+  if (user == null) {
+    throw Exception('You must be logged in.');
+  }
+
+  await _client
+      .from('profiles')
+      .update({
+        'show_online_status': enabled,
+      })
+      .eq('id', user.id);
+
+  _showOnlineStatus = enabled;
+
+  final channel = _channel;
+
+  if (channel == null) return;
+
+  if (enabled) {
+    await channel.track({
+      'user_id': user.id,
+      'online_at': DateTime.now().toUtc().toIso8601String(),
+    });
+  } else {
+    await channel.untrack();
+  }
+  }
 
   // Disconnect from the presence channel.
   Future<void> disconnect() async {
