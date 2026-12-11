@@ -21,6 +21,7 @@ import 'features/messages/message_service.dart';
 import 'features/messages/chat_screen.dart';
 import 'features/messages/new_message_screen.dart';
 import 'features/messages/presence_service.dart';
+import 'features/settings/settings_screen.dart';
 
 
 Future<void> main() async {
