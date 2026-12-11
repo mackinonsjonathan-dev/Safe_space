@@ -3044,12 +3044,24 @@ Future<void> editProfile(BuildContext context) async {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
-          IconButton(
-            onPressed: () => editProfile(context),
-            icon: const Icon(Icons.edit_outlined),
-            tooltip: 'Edit profile',
-          ),
-        ],
+  IconButton(
+    onPressed: () => editProfile(context),
+    icon: const Icon(Icons.edit_outlined),
+    tooltip: 'Edit profile',
+  ),
+  IconButton(
+    onPressed: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const SettingsScreen(),
+        ),
+      );
+    },
+    icon: const Icon(Icons.settings_outlined),
+    tooltip: 'Settings',
+  ),
+],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
