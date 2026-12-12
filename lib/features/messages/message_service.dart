@@ -13,6 +13,18 @@ class MessageService {
     if (user == null) {
       throw Exception('You must be logged in to use messaging.');
     }
+    final isBlocked = await _client.rpc(
+  'is_user_blocked',
+  params: {
+    'p_other_user_id': otherUserId,
+  },
+);
+
+if (isBlocked == true) {
+  throw Exception(
+    'Messaging is unavailable because one of the participants has blocked the other.',
+  );
+}
 
     return user.id;
   }
