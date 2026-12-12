@@ -6,25 +6,13 @@ import '../../core/supabase_service.dart';
 class MessageService {
   final SupabaseClient _client = SupabaseService.client;
 
-  // Get the current authenticated user.
+    // Get the current authenticated user.
   String get _currentUserId {
     final user = _client.auth.currentUser;
 
     if (user == null) {
       throw Exception('You must be logged in to use messaging.');
     }
-    final isBlocked = await _client.rpc(
-  'is_user_blocked',
-  params: {
-    'p_other_user_id': otherUserId,
-  },
-);
-
-if (isBlocked == true) {
-  throw Exception(
-    'Messaging is unavailable because one of the participants has blocked the other.',
-  );
-}
 
     return user.id;
   }
@@ -37,6 +25,18 @@ if (isBlocked == true) {
 
     if (userId == otherUserId) {
       throw Exception('You cannot message yourself.');
+    }
+        final isBlocked = await _client.rpc(
+      'is_user_blocked',
+      params: {
+        'p_other_user_id': otherUserId,
+      },
+    );
+
+    if (isBlocked == true) {
+      throw Exception(
+        'Messaging is unavailable because one of the participants has blocked the other.',
+      );
     }
 
     final ids = [userId, otherUserId]..sort();
