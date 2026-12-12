@@ -3459,6 +3459,7 @@ class _PublicProfileScreenState
     extends State<PublicProfileScreen> {
   final FollowService _followService = FollowService();
   final PostService _postService = PostService();
+  final BlockService _blockService = BlockService();
 
   UserProfile? profile;
 
@@ -3469,6 +3470,8 @@ class _PublicProfileScreenState
   bool isLoading = true;
   bool isBusy = false;
   bool isOpeningChat = false;
+  bool isBlocked = false;
+  bool isBlocking = false;
 
   List<PostItem> userPosts = [];
   
@@ -3504,10 +3507,13 @@ Future<void> loadPublicProfile() async {
     );
 
     final results = await Future.wait([
-      _followService.getFollowersCount(widget.userId),
-      _followService.getFollowingCount(widget.userId),
-      _followService.isFollowing(widget.userId),
-    ]);
+  _followService.getFollowersCount(widget.userId),
+  _followService.getFollowingCount(widget.userId),
+  _followService.isFollowing(widget.userId),
+  _blockService.isUserBlocked(
+    blockedUserId: widget.userId,
+  ),
+]);
 
     if (!mounted) return;
 
@@ -3516,6 +3522,7 @@ Future<void> loadPublicProfile() async {
       followersCount = results[0] as int;
       followingCount = results[1] as int;
       isFollowing = results[2] as bool;
+      isBlocked = results[3] as bool;
       isLoading = false;
     });
     await loadUserPosts();
@@ -3626,6 +3633,86 @@ Future<void> openChat() async {
     );
   }
  }
+  
+Future<void> toggleBlock() async {
+  if (isBlocking) return;
+
+  final action = isBlocked ? 'Unblock' : 'Block';
+
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text('$action this user?'),
+      content: Text(
+        isBlocked
+            ? 'This user will be unblocked.'
+            : 'Are you sure you want to block this user?',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Navigator.pop(dialogContext, false);
+          },
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            Navigator.pop(dialogContext, true);
+          },
+          child: Text(action),
+        ),
+      ],
+    ),
+  );
+
+  if (confirmed != true || !mounted) return;
+
+  setState(() {
+    isBlocking = true;
+  });
+
+  try {
+    if (isBlocked) {
+      await _blockService.unblockUser(
+        blockedUserId: widget.userId,
+      );
+    } else {
+      await _blockService.blockUser(
+        blockedUserId: widget.userId,
+      );
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      isBlocked = !isBlocked;
+      isBlocking = false;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isBlocked
+              ? 'User blocked successfully.'
+              : 'User unblocked successfully.',
+        ),
+      ),
+    );
+  } catch (error) {
+    if (!mounted) return;
+
+    setState(() {
+      isBlocking = false;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Block action failed: $error'),
+      ),
+    );
+  }
+}
+  
   Future<void> loadUserPosts() async {
   try {
     final data = await _postService.fetchUserPosts(widget.userId);
@@ -3769,6 +3856,29 @@ SizedBox(
     ),
   ),
 ),
+        
+const SizedBox(height: 10),
+
+SizedBox(
+  width: double.infinity,
+  child: OutlinedButton.icon(
+    onPressed: isBlocking ? null : toggleBlock,
+    icon: Icon(
+      isBlocked ? Icons.lock_open : Icons.block,
+    ),
+    label: Text(
+      isBlocking
+          ? 'Please wait...'
+          : isBlocked
+              ? 'Unblock user'
+              : 'Block user',
+    ),
+    style: OutlinedButton.styleFrom(
+      foregroundColor: Colors.redAccent,
+    ),
+  ),
+),
+        
         
         const SizedBox(height: 20),
         const Text(
