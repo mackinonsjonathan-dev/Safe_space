@@ -15,6 +15,18 @@ class FollowService {
   if (currentUser.id == targetUserId) {
     throw Exception('You cannot follow yourself.');
   }
+    final isBlocked = await _client.rpc(
+  'is_user_blocked',
+  params: {
+    'p_other_user_id': targetUserId,
+  },
+);
+
+if (isBlocked == true) {
+  throw Exception(
+    'You cannot follow this user because a block exists between you.',
+  );
+}
 
   await _client.from('follows').insert({
     'follower_id': currentUser.id,
