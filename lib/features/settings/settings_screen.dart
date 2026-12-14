@@ -255,6 +255,23 @@ ListTile(
   trailing: const Icon(Icons.chevron_right),
   onTap: _showChangePasswordDialog,
 ),
+                const Divider(),
+
+ListTile(
+  leading: const Icon(Icons.block_outlined),
+  title: const Text('Blocked accounts'),
+  subtitle: const Text('Manage accounts you have blocked'),
+  trailing: const Icon(Icons.chevron_right),
+  onTap: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            const BlockedAccountsScreen(),
+      ),
+    );
+  },
+),
                 if (_isSaving)
                   const LinearProgressIndicator(),
               ],
