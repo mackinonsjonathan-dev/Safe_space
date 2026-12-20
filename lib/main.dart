@@ -386,16 +386,7 @@ final profileString = prefs.getString(profileKey);
 
   if (!mounted) return;
 
- if (mounted) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(
-        'Profile ID: ${loadedProfile.id ?? "NULL"}',
-      ),
-      duration: const Duration(seconds: 10),
-    ),
-  );
- }
+ 
   setState(() {
     profile = loadedProfile;
     posts = loadedPosts;
