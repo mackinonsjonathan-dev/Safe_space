@@ -1845,6 +1845,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
 
     final updated = PostItem(
       id: post.id,
+      authorId: post.authorId,
+      avatarUrl: post.avatarUrl,
       author: post.author,
       role: post.role,
       location: post.location,
