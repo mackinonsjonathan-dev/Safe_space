@@ -464,17 +464,9 @@ Future<void> loadPostsFromSupabase({bool loadMore = false}) async {
           ),
         );
       } else {
-        final supabaseIds =
-            supabasePosts.map((post) => post.id).toSet();
-
-        final localOnlyPosts = posts
-            .where((post) => !supabaseIds.contains(post.id))
-            .toList();
-
-        posts
-          ..clear()
-          ..addAll(supabasePosts)
-          ..addAll(localOnlyPosts);
+  posts
+    ..clear()
+    ..addAll(supabasePosts);
       }
 
       _nextPostOffset += data.length;
