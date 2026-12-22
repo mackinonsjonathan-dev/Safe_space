@@ -1416,8 +1416,7 @@ Widget _postMedia() {
       child: Image.network(
         path,
         width: double.infinity,
-        height: 230,
-        fit: BoxFit.cover,
+        fit: BoxFit.contain,
         errorBuilder: (_, __, ___) => _missingMedia(),
       ),
     );
