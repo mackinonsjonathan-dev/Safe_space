@@ -1184,17 +1184,25 @@ class PostCard extends StatelessWidget {
                             ),
                           );
                         } catch (error) {
-                          setDialogState(() {
-                            isSubmitting = false;
-                          });
+  setDialogState(() {
+    isSubmitting = false;
+  });
 
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Could not submit report: $error',
-                              ),
-                            ),
-                          );
+  final errorMessage = error.toString().toLowerCase();
+
+  final isDuplicate = errorMessage.contains('23505') ||
+      errorMessage.contains('duplicate key') ||
+      errorMessage.contains('unique constraint');
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(
+        isDuplicate
+            ? 'You have already reported this post. Thank you for helping keep Safe Space safe.'
+            : 'Could not submit your report. Please try again.',
+      ),
+    ),
+  );
                         }
                       },
                 child: isSubmitting
