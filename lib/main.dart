@@ -1868,7 +1868,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     setState(() => post = updated);
     widget.onPostUpdated(updated);
     commentController.clear();
-  } } catch (error) {
+  }  catch (error) {
   if (!mounted) return;
 
   final errorMessage = error.toString().toLowerCase();
