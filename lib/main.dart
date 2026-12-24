@@ -876,7 +876,20 @@ try {
 
   widget.onPostUpdated(updated);
 } catch (error) {
-  showMessage(context, 'Could not update like: $error');
+  if (!mounted) return;
+
+  final errorMessage = error.toString().toLowerCase();
+
+  final isBlocked = errorMessage.contains('42501') ||
+      errorMessage.contains('row-level security') ||
+      errorMessage.contains('forbidden');
+
+  showMessage(
+    context,
+    isBlocked
+        ? 'You cannot like this post because of the current block settings.'
+        : 'Could not update your like. Please try again.',
+  );
 }
                   },
                   onOpen: () {
