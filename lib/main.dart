@@ -1868,9 +1868,21 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     setState(() => post = updated);
     widget.onPostUpdated(updated);
     commentController.clear();
-  } catch (error) {
-    if (!mounted) return;
-    showMessage(context, 'Could not add comment: $error');
+  } } catch (error) {
+  if (!mounted) return;
+
+  final errorMessage = error.toString().toLowerCase();
+
+  final isBlocked = errorMessage.contains('42501') ||
+      errorMessage.contains('row-level security') ||
+      errorMessage.contains('forbidden');
+
+  showMessage(
+    context,
+    isBlocked
+        ? 'You cannot comment on this post because of the current block settings.'
+        : 'Could not add your comment. Please try again.',
+  );
   }
   }
 
