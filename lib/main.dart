@@ -1462,20 +1462,6 @@ Widget _postMedia() {
   }
 }
 
-
-class VideoPostPlayer extends StatefulWidget {
-  final String videoUrl;
-
-  const VideoPostPlayer({
-    super.key,
-    required this.videoUrl,
-  });
-
-  @override
-  State<VideoPostPlayer> createState() =>
-      _VideoPostPlayerState();
-}
-
 class VideoPostPlayer extends StatefulWidget {
   final String videoUrl;
 
