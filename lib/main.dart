@@ -1476,32 +1476,82 @@ class VideoPostPlayer extends StatefulWidget {
       _VideoPostPlayerState();
 }
 
+class VideoPostPlayer extends StatefulWidget {
+  final String videoUrl;
+
+  const VideoPostPlayer({
+    super.key,
+    required this.videoUrl,
+  });
+
+  @override
+  State<VideoPostPlayer> createState() =>
+      _VideoPostPlayerState();
+}
+
 class _VideoPostPlayerState extends State<VideoPostPlayer> {
-  late final VideoPlayerController controller;
+  VideoPlayerController? controller;
+
+  bool isLoading = true;
+  bool hasError = false;
 
   @override
   void initState() {
     super.initState();
+    initializeVideo();
+  }
 
-    controller = VideoPlayerController.networkUrl(
+  Future<void> initializeVideo() async {
+    final previousController = controller;
+    controller = null;
+
+    await previousController?.dispose();
+
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = true;
+      hasError = false;
+    });
+
+    final newController = VideoPlayerController.networkUrl(
       Uri.parse(widget.videoUrl),
-    )..initialize().then((_) {
-        if (mounted) {
-          setState(() {});
-        }
+    );
+
+    controller = newController;
+
+    try {
+      await newController.initialize().timeout(
+        const Duration(seconds: 15),
+      );
+
+      if (!mounted || controller != newController) return;
+
+      setState(() {
+        isLoading = false;
+        hasError = false;
       });
+    } catch (error) {
+      if (!mounted || controller != newController) return;
+
+      setState(() {
+        isLoading = false;
+        hasError = true;
+      });
+
+      debugPrint('Video loading failed: $error');
+    }
   }
 
   @override
   void dispose() {
-    controller.dispose();
+    controller?.dispose();
     super.dispose();
   }
-  
 
   @override
   Widget build(BuildContext context) {
-    if (!controller.value.isInitialized) {
+    if (isLoading) {
       return const SizedBox(
         height: 220,
         child: Center(
@@ -1510,28 +1560,64 @@ class _VideoPostPlayerState extends State<VideoPostPlayer> {
       );
     }
 
+    if (hasError || controller == null) {
+      return Container(
+        height: 220,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: AppColors.surfaceLight,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.wifi_off,
+                color: AppColors.muted,
+                size: 35,
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Video unavailable. Check your connection.',
+                style: TextStyle(
+                  color: AppColors.muted,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 10),
+              TextButton(
+                onPressed: initializeVideo,
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: AspectRatio(
-        aspectRatio: controller.value.aspectRatio,
+        aspectRatio: controller!.value.aspectRatio,
         child: Stack(
           alignment: Alignment.center,
           children: [
-            VideoPlayer(controller),
+            VideoPlayer(controller!),
             IconButton(
               iconSize: 56,
               color: Colors.white,
               icon: Icon(
-                controller.value.isPlaying
+                controller!.value.isPlaying
                     ? Icons.pause_circle_filled
                     : Icons.play_circle_fill,
               ),
               onPressed: () {
                 setState(() {
-                  if (controller.value.isPlaying) {
-                    controller.pause();
+                  if (controller!.value.isPlaying) {
+                    controller!.pause();
                   } else {
-                    controller.play();
+                    controller!.play();
                   }
                 });
               },
@@ -1542,6 +1628,7 @@ class _VideoPostPlayerState extends State<VideoPostPlayer> {
     );
   }
 }
+
 
 
 // ============================================================
