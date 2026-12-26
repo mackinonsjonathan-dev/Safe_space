@@ -1424,6 +1424,7 @@ final liked = currentUserId != null &&
   }
 
   
+
 Widget _postMedia() {
   final path = post.mediaPath;
 
@@ -1438,13 +1439,40 @@ Widget _postMedia() {
         path,
         width: double.infinity,
         fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => _missingMedia(),
+        errorBuilder: (_, __, ___) {
+          return Container(
+            height: 180,
+            width: double.infinity,
+            color: AppColors.surfaceLight,
+            child: const Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.wifi_off,
+                    color: AppColors.muted,
+                    size: 32,
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Image unavailable. Check your connection.',
+                    style: TextStyle(
+                      color: AppColors.muted,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
-  
+
   return VideoPostPlayer(videoUrl: path);
 }
+  
   
 
   Widget _missingMedia() {
