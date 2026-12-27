@@ -1773,7 +1773,7 @@ Future<void> publishPost() async {
     widget.onPostCreated(post);
     Navigator.pop(context);
     showMessage(context, 'Your post has been published.');
-  }   } catch (error) {
+    } catch (error) {
     if (!mounted) return;
 
     final errorMessage = error.toString();
