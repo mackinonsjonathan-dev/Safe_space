@@ -1773,11 +1773,36 @@ Future<void> publishPost() async {
     widget.onPostCreated(post);
     Navigator.pop(context);
     showMessage(context, 'Your post has been published.');
-  } catch (error) {
+  }   } catch (error) {
     if (!mounted) return;
 
-    showMessage(context, 'Could not publish post: $error');
-  }
+    final errorMessage = error.toString();
+
+    final isFileTooLarge =
+        errorMessage.contains('larger than 50 MB');
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Unable to publish post'),
+          content: Text(
+            isFileTooLarge
+                ? 'This file is larger than 50 MB. Please choose a smaller file.'
+                : 'Could not publish your post. Please try again.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+}
 }
   
 
