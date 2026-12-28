@@ -2544,7 +2544,7 @@ void initState() {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  'Could not load conversations.\n${snapshot.error}',
+                  'Unable to load conversations. Check your internet connection and try again.',
                   textAlign: TextAlign.center,
                 ),
               ),
