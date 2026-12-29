@@ -47,13 +47,17 @@ class _ChatScreenState extends State<ChatScreen> {
 
       _messageController.clear();
     } catch (error) {
-      if (!mounted) return;
+  if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Could not send message: $error'),
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Message not sent. Check your internet connection and try again.',
         ),
-      );
+      ),
+    );
     } finally {
       if (mounted) {
         setState(() {
