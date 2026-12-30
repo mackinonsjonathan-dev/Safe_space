@@ -2551,67 +2551,270 @@ class MotorcycleMaintenanceLessonsScreen
             ),
           ),
           const SizedBox(height: 14),
-          ...lessons.map(
-            (lesson) => Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              child: Padding(
-                padding: const EdgeInsets.all(15),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 45,
-                      width: 45,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppColors.emerald.withValues(
-                          alpha: 0.13,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        lesson['number']!,
-                        style: const TextStyle(
-                          color: AppColors.emerald,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 13),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            lesson['title']!,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 7),
-                          Text(
-                            lesson['description']!,
-                            style: const TextStyle(
-                              color: AppColors.muted,
-                              fontSize: 12,
-                              height: 1.4,
-                            ),
-                          ),
-                          const SizedBox(height: 9),
-                          const Text(
-                            'Content coming soon',
-                            style: TextStyle(
-                              color: Color(0xFF6ED6AC),
-                              fontSize: 11,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+           
+...lessons.map(
+  (lesson) => Card(
+    margin: const EdgeInsets.only(bottom: 12),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: lesson['number'] == '01'
+          ? () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (context) =>
+                      const FourStrokeLessonScreen(),
                 ),
+              );
+            }
+          : null,
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              height: 45,
+              width: 45,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.emerald.withValues(
+                  alpha: 0.13,
+                ),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                lesson['number']!,
+                style: const TextStyle(
+                  color: AppColors.emerald,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    lesson['title']!,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  Text(
+                    lesson['description']!,
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 12,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 9),
+                  Text(
+                    lesson['number'] == '01'
+                        ? 'Start learning'
+                        : 'Content coming soon',
+                    style: const TextStyle(
+                      color: Color(0xFF6ED6AC),
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.arrow_forward_ios,
+              size: 14,
+              color: AppColors.muted,
+            ),
+          ],
+        ),
+      ),
+    ),
+  ),
+),
+          
+        ],
+      ),
+    );
+  }
+}
+
+class FourStrokeLessonScreen extends StatelessWidget {
+  const FourStrokeLessonScreen({super.key});
+
+  Widget lessonSection(
+    String title,
+    String explanation,
+    IconData icon,
+  ) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 14),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  icon,
+                  color: AppColors.emerald,
+                  size: 23,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              explanation,
+              style: const TextStyle(
+                color: AppColors.muted,
+                fontSize: 14,
+                height: 1.6,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Four-stroke engine'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text(
+            '01 · ENGINE FUNDAMENTALS',
+            style: TextStyle(
+              color: Color(0xFF6ED6AC),
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Understanding the four-stroke engine',
+            style: TextStyle(
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'A four-stroke engine converts the chemical energy '
+            'of fuel into mechanical work through four piston '
+            'strokes. These are intake, compression, power '
+            'and exhaust.',
+            style: TextStyle(
+              color: AppColors.muted,
+              fontSize: 14,
+              height: 1.6,
+            ),
+          ),
+          const SizedBox(height: 22),
+
+          lessonSection(
+            '1. Intake stroke',
+            'The piston moves from top dead centre (TDC) '
+            'towards bottom dead centre (BDC). The intake '
+            'valve opens, allowing the fresh air-fuel mixture '
+            'into a petrol engine. The exhaust valve remains '
+            'closed.',
+            Icons.south,
+          ),
+
+          lessonSection(
+            '2. Compression stroke',
+            'The piston moves upwards from BDC towards TDC. '
+            'Both valves are closed, trapping the charge '
+            'inside the cylinder. The rising piston compresses '
+            'the mixture, preparing it for combustion.',
+            Icons.compress,
+          ),
+
+          lessonSection(
+            '3. Power stroke',
+            'Near TDC, the spark plug ignites the compressed '
+            'air-fuel mixture in a conventional spark-ignition '
+            'petrol engine. Expanding gases push the piston '
+            'downwards. This is the stroke that delivers '
+            'useful power to the crankshaft.',
+            Icons.bolt,
+          ),
+
+          lessonSection(
+            '4. Exhaust stroke',
+            'The piston moves upwards from BDC towards TDC. '
+            'The exhaust valve opens, allowing burnt gases '
+            'to leave the cylinder. The intake valve is '
+            'normally closed during most of this stroke.',
+            Icons.north,
+          ),
+
+          const SizedBox(height: 12),
+          const Text(
+            'Understanding crankshaft movement',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'One complete four-stroke cycle requires two '
+            'complete crankshaft revolutions, equal to '
+            '720 degrees. In a conventional four-stroke '
+            'engine, the camshaft rotates once for every '
+            'two crankshaft revolutions.',
+            style: TextStyle(
+              color: AppColors.muted,
+              fontSize: 14,
+              height: 1.6,
+            ),
+          ),
+          const SizedBox(height: 22),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Workshop knowledge',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 17,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'When inspecting an engine, remember that '
+                    'valve timing, compression sealing and '
+                    'ignition timing all influence engine '
+                    'performance.',
+                    style: TextStyle(
+                      color: AppColors.muted,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -2620,6 +2823,7 @@ class MotorcycleMaintenanceLessonsScreen
     );
   }
 }
+
 
 
 // ============================================================
