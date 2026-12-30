@@ -2300,67 +2300,81 @@ class _ResourcesHubScreenState extends State<ResourcesHubScreen> {
                 ),
               ),
             ),
-          ...filtered.map(
-            (item) => Card(
-              child: Padding(
-                padding: const EdgeInsets.all(15),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 48,
-                      width: 48,
-                      decoration: BoxDecoration(
-                        color: AppColors.emerald.withValues(alpha: 0.13),
-                        borderRadius: BorderRadius.circular(13),
-                      ),
-                      child: Icon(
-                        item.icon,
-                        color: AppColors.emerald,
-                      ),
-                    ),
-                    const SizedBox(width: 13),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            item.description,
-                            style: const TextStyle(
-                              color: AppColors.muted,
-                              height: 1.4,
-                              fontSize: 12,
-                            ),
-                          ),
-                          const SizedBox(height: 9),
-                          Text(
-                            item.category,
-                            style: const TextStyle(
-                              color: Color(0xFF6ED6AC),
-                              fontSize: 11,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(
-                      Icons.arrow_forward_ios,
-                      size: 14,
-                      color: AppColors.muted,
-                    ),
-                  ],
-                ),
-              ),
+          
+...filtered.map(
+  (item) => Card(
+    child: InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (context) => ResourceDetailScreen(
+              resource: item,
             ),
           ),
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              height: 48,
+              width: 48,
+              decoration: BoxDecoration(
+                color: AppColors.emerald.withValues(alpha: 0.13),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(
+                item.icon,
+                color: AppColors.emerald,
+              ),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    item.description,
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      height: 1.4,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 9),
+                  Text(
+                    item.category,
+                    style: const TextStyle(
+                      color: Color(0xFF6ED6AC),
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.arrow_forward_ios,
+              size: 14,
+              color: AppColors.muted,
+            ),
+          ],
+        ),
+      ),
+    ),
+  ),
+),
+          
           const SizedBox(height: 15),
           const Text(
             'Resources shown here are starter content. '
@@ -2375,6 +2389,107 @@ class _ResourcesHubScreenState extends State<ResourcesHubScreen> {
     );
   }
 }
+
+class ResourceDetailScreen extends StatelessWidget {
+  final ResourceItem resource;
+
+  const ResourceDetailScreen({
+    super.key,
+    required this.resource,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Resource details'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Center(
+            child: Container(
+              height: 85,
+              width: 85,
+              decoration: BoxDecoration(
+                color: AppColors.emerald.withValues(alpha: 0.13),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Icon(
+                resource.icon,
+                size: 42,
+                color: AppColors.emerald,
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            resource.title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            resource.category,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Color(0xFF6ED6AC),
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            resource.description,
+            style: const TextStyle(
+              color: AppColors.muted,
+              fontSize: 15,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 30),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.menu_book_outlined,
+                    size: 35,
+                    color: AppColors.emerald,
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Learning materials coming soon',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Detailed learning content for this topic '
+                    'has not been added yet. We are preparing '
+                    'resources for this section.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.muted,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // ============================================================
 // DIRECT MESSAGES
 // ============================================================
