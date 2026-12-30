@@ -2390,6 +2390,7 @@ class _ResourcesHubScreenState extends State<ResourcesHubScreen> {
   }
 }
 
+
 class ResourceDetailScreen extends StatelessWidget {
   final ResourceItem resource;
 
@@ -2400,6 +2401,10 @@ class ResourceDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (resource.title == 'Motorcycle maintenance') {
+      return const MotorcycleMaintenanceLessonsScreen();
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Resource details'),
@@ -2489,6 +2494,133 @@ class ResourceDetailScreen extends StatelessWidget {
     );
   }
 }
+
+class MotorcycleMaintenanceLessonsScreen
+    extends StatelessWidget {
+  const MotorcycleMaintenanceLessonsScreen({super.key});
+
+  static const lessons = [
+    {
+      'title': 'Four-stroke engine fundamentals',
+      'description':
+          'Understand the four strokes and how an engine produces power.',
+      'number': '01',
+    },
+    {
+      'title': 'Engine lubrication',
+      'description':
+          'Learn about oil circulation, lubrication and oil selection.',
+      'number': '02',
+    },
+    {
+      'title': 'Engine cooling',
+      'description':
+          'Understand cooling systems, overheating and heat management.',
+      'number': '03',
+    },
+    {
+      'title': 'Engine diagnostics',
+      'description':
+          'Explore compression testing, engine symptoms and fault diagnosis.',
+      'number': '04',
+    },
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Motorcycle maintenance'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text(
+            'Learn motorcycle engineering step by step.',
+            style: TextStyle(
+              color: AppColors.muted,
+              fontSize: 14,
+            ),
+          ),
+          const SizedBox(height: 22),
+          const Text(
+            'Learning modules',
+            style: TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 14),
+          ...lessons.map(
+            (lesson) => Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              child: Padding(
+                padding: const EdgeInsets.all(15),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      height: 45,
+                      width: 45,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.emerald.withValues(
+                          alpha: 0.13,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        lesson['number']!,
+                        style: const TextStyle(
+                          color: AppColors.emerald,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 13),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            lesson['title']!,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          Text(
+                            lesson['description']!,
+                            style: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 12,
+                              height: 1.4,
+                            ),
+                          ),
+                          const SizedBox(height: 9),
+                          const Text(
+                            'Content coming soon',
+                            style: TextStyle(
+                              color: Color(0xFF6ED6AC),
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 
 // ============================================================
 // DIRECT MESSAGES
