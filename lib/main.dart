@@ -2859,6 +2859,244 @@ SizedBox(
   }
 }
 
+class EngineLubricationLessonScreen extends StatelessWidget {
+  const EngineLubricationLessonScreen({super.key});
+
+  Widget lessonSection(
+    String title,
+    String explanation,
+    IconData icon,
+  ) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              icon,
+              color: AppColors.emerald,
+              size: 27,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    explanation,
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      height: 1.6,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Engine lubrication'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Text(
+            'MODULE 02',
+            style: TextStyle(
+              color: AppColors.emerald,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.2,
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Understanding Engine Lubrication',
+            style: TextStyle(
+              fontSize: 25,
+              fontWeight: FontWeight.bold,
+              height: 1.3,
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Engine lubrication is essential for reducing friction, '
+            'controlling heat and protecting moving components from '
+            'premature wear. Without an adequate supply of clean oil, '
+            'an engine can suffer serious damage.',
+            style: TextStyle(
+              color: AppColors.muted,
+              height: 1.6,
+            ),
+          ),
+
+          const SizedBox(height: 25),
+
+          lessonSection(
+            '1. Functions of engine oil',
+            'Engine oil performs several important functions:\n\n'
+            '• Reduces friction between moving surfaces.\n'
+            '• Minimizes wear on bearings, piston rings and cylinder walls.\n'
+            '• Carries heat away from lubricated components.\n'
+            '• Helps suspend dirt and combustion contaminants until '
+            'they are removed by the oil filter or during an oil change.\n'
+            '• Helps protect internal metal surfaces against corrosion.\n'
+            '• Assists sealing between piston rings and cylinder walls.',
+            Icons.oil_barrel,
+          ),
+
+          lessonSection(
+            '2. Wet-sump lubrication system',
+            'Many small four-stroke motorcycle engines use a wet-sump '
+            'lubrication system.\n\n'
+            'In this arrangement, engine oil is stored in the lower '
+            'crankcase or sump. An oil pump draws oil from the sump '
+            'through a strainer and delivers it under pressure to '
+            'important engine components.\n\n'
+            'After lubricating the components, the oil drains back '
+            'into the sump and the circulation cycle continues.',
+            Icons.settings,
+          ),
+
+          lessonSection(
+            '3. Oil pump and oil circulation',
+            'The oil pump is responsible for circulating oil through '
+            'the engine.\n\n'
+            'Depending on the engine design, oil is delivered through '
+            'oil passages to components such as the crankshaft '
+            'bearings, connecting rod, camshaft, rocker arms and '
+            'other moving parts.\n\n'
+            'Some engines use splash lubrication alongside pressure '
+            'lubrication. Always refer to the engine lubrication '
+            'diagram when diagnosing oil-flow problems.',
+            Icons.sync,
+          ),
+
+          lessonSection(
+            '4. Oil viscosity and specifications',
+            'Viscosity describes how easily oil flows at a particular '
+            'temperature.\n\n'
+            'For example, SAE 10W-40 is a multigrade oil. The 10W '
+            'indicates its cold-temperature viscosity classification, '
+            'while 40 indicates its high-temperature classification.\n\n'
+            'Motorcycle oil must meet the manufacturer’s recommended '
+            'viscosity and performance specifications. For wet-clutch '
+            'motorcycles, check whether the oil meets the required '
+            'JASO MA or MA2 specification.',
+            Icons.water_drop,
+          ),
+
+          lessonSection(
+            '5. Oil starvation and lubrication failure',
+            'Oil starvation occurs when engine components do not '
+            'receive sufficient lubrication.\n\n'
+            'Possible causes include:\n'
+            '• Low engine oil level.\n'
+            '• Blocked oil strainer or oil passages.\n'
+            '• Worn or damaged oil pump.\n'
+            '• Incorrect oil viscosity.\n'
+            '• Oil leakage or excessive oil consumption.\n\n'
+            'Possible consequences include overheating, bearing '
+            'damage, camshaft wear, piston and cylinder damage, '
+            'and engine seizure.',
+            Icons.warning_amber,
+          ),
+
+          lessonSection(
+            '6. Oil inspection and maintenance',
+            'Correct oil maintenance extends engine life.\n\n'
+            'Workshop inspection procedure:\n'
+            '• Park the motorcycle on level ground.\n'
+            '• Follow the manufacturer’s procedure for checking oil '
+            'level, including whether the engine should be warm or cold.\n'
+            '• Check for oil leaks around seals, gaskets and drain plugs.\n'
+            '• Inspect the drained oil for unusual metallic particles '
+            'or contamination.\n'
+            '• Replace the oil and filter or clean the strainer '
+            'according to the service schedule.\n'
+            '• Refill with the specified oil quantity and verify '
+            'the level using the correct procedure.',
+            Icons.build,
+          ),
+
+          const SizedBox(height: 12),
+
+          Card(
+            color: AppColors.emerald.withValues(alpha: 0.10),
+            child: const Padding(
+              padding: EdgeInsets.all(17),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'WORKSHOP KNOWLEDGE',
+                    style: TextStyle(
+                      color: AppColors.emerald,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    'If an engine develops abnormal mechanical noise '
+                    'after an oil change, do not immediately assume '
+                    'that the engine needs rebuilding.\n\n'
+                    'First verify the oil level, correct oil grade, '
+                    'oil circulation and oil pressure where a pressure '
+                    'test is specified. Inspect the strainer, pump '
+                    'and oil passages before concluding that internal '
+                    'components have failed.',
+                    style: TextStyle(
+                      color: AppColors.muted,
+                      height: 1.6,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 25),
+
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        const EngineLubricationQuizScreen(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.quiz),
+              label: const Text('Test your knowledge'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
 class FourStrokeQuizScreen extends StatefulWidget {
   const FourStrokeQuizScreen({super.key});
 
