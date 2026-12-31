@@ -2624,6 +2624,7 @@ class MotorcycleMaintenanceLessonsScreen
                 ],
               ),
             ),
+            
             const Icon(
               Icons.arrow_forward_ios,
               size: 14,
@@ -2826,6 +2827,28 @@ const SizedBox(height: 20),
                       height: 1.5,
                     ),
                   ),
+                 const SizedBox(height: 20),
+
+SizedBox(
+  width: double.infinity,
+  child: ElevatedButton.icon(
+    onPressed: () {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (context) =>
+              const FourStrokeQuizScreen(),
+        ),
+      );
+    },
+    icon: const Icon(Icons.quiz_outlined),
+    label: const Text('Test your knowledge'),
+    style: ElevatedButton.styleFrom(
+      backgroundColor: AppColors.emerald,
+      foregroundColor: Colors.white,
+      padding: const EdgeInsets.symmetric(vertical: 15),
+    ),
+  ),
+), 
                 ],
               ),
             ),
@@ -2835,6 +2858,309 @@ const SizedBox(height: 20),
     );
   }
 }
+
+class FourStrokeQuizScreen extends StatefulWidget {
+  const FourStrokeQuizScreen({super.key});
+
+  @override
+  State<FourStrokeQuizScreen> createState() =>
+      _FourStrokeQuizScreenState();
+}
+
+class _FourStrokeQuizScreenState
+    extends State<FourStrokeQuizScreen> {
+  int currentQuestion = 0;
+  int score = 0;
+  int? selectedAnswer;
+  bool completed = false;
+
+  final List<Map<String, dynamic>> questions = [
+    {
+      'question': 'Which stroke draws the fresh charge into the cylinder?',
+      'options': [
+        'Power stroke',
+        'Intake stroke',
+        'Exhaust stroke',
+        'Compression stroke',
+      ],
+      'answer': 1,
+      'explanation':
+          'During intake, the intake valve opens and the descending piston draws in the fresh charge.',
+    },
+    {
+      'question': 'What happens during the compression stroke?',
+      'options': [
+        'Both valves are closed and the charge is compressed.',
+        'The exhaust valve opens.',
+        'The piston pushes burnt gases out.',
+        'The crankshaft stops rotating.',
+      ],
+      'answer': 0,
+      'explanation':
+          'The piston moves upwards with both valves normally closed, compressing the charge.',
+    },
+    {
+      'question': 'Which stroke produces useful power?',
+      'options': [
+        'Intake stroke',
+        'Exhaust stroke',
+        'Power stroke',
+        'Compression stroke',
+      ],
+      'answer': 2,
+      'explanation':
+          'Combustion raises cylinder pressure and pushes the piston down during the power stroke.',
+    },
+    {
+      'question': 'What is the piston doing during the exhaust stroke?',
+      'options': [
+        'Moving down to draw in fresh charge.',
+        'Moving up to expel burnt gases.',
+        'Remaining stationary.',
+        'Compressing fresh charge.',
+      ],
+      'answer': 1,
+      'explanation':
+          'The piston moves upwards while the exhaust valve is open, pushing burnt gases out.',
+    },
+    {
+      'question': 'How many crankshaft revolutions complete one four-stroke cycle?',
+      'options': [
+        'One revolution',
+        'Three revolutions',
+        'Four revolutions',
+        'Two revolutions',
+      ],
+      'answer': 3,
+      'explanation':
+          'A complete four-stroke cycle takes 720 degrees, equal to two crankshaft revolutions.',
+    },
+  ];
+
+  void selectAnswer(int index) {
+    if (selectedAnswer != null) return;
+
+    setState(() {
+      selectedAnswer = index;
+
+      if (index == questions[currentQuestion]['answer']) {
+        score++;
+      }
+    });
+  }
+
+  void nextQuestion() {
+    if (currentQuestion == questions.length - 1) {
+      setState(() {
+        completed = true;
+      });
+      return;
+    }
+
+    setState(() {
+      currentQuestion++;
+      selectedAnswer = null;
+    });
+  }
+
+  void restartQuiz() {
+    setState(() {
+      currentQuestion = 0;
+      score = 0;
+      selectedAnswer = null;
+      completed = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (completed) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Quiz results'),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.emoji_events_outlined,
+                  color: AppColors.emerald,
+                  size: 65,
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'Lesson completed!',
+                  style: TextStyle(
+                    fontSize: 23,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '$score out of ${questions.length}',
+                  style: const TextStyle(
+                    color: AppColors.emerald,
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  score == questions.length
+                      ? 'Excellent work! You answered every question correctly.'
+                      : 'Good effort! Review the explanations and try again.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 25),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: restartQuiz,
+                    child: const Text('Try again'),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Back to lesson'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final question = questions[currentQuestion];
+    final options = question['options'] as List<String>;
+    final correctAnswer = question['answer'] as int;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Knowledge check'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text(
+            'QUESTION ${currentQuestion + 1} OF ${questions.length}',
+            style: const TextStyle(
+              color: AppColors.emerald,
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 12),
+          LinearProgressIndicator(
+            value: (currentQuestion + 1) / questions.length,
+            backgroundColor: AppColors.muted.withValues(alpha: 0.2),
+            color: AppColors.emerald,
+          ),
+          const SizedBox(height: 28),
+          Text(
+            question['question'] as String,
+            style: const TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 22),
+
+          ...List.generate(options.length, (index) {
+            final isSelected = selectedAnswer == index;
+            final isCorrect = index == correctAnswer;
+
+            Color borderColor = Colors.transparent;
+
+            if (selectedAnswer != null && isCorrect) {
+              borderColor = AppColors.emerald;
+            } else if (isSelected && !isCorrect) {
+              borderColor = Colors.redAccent;
+            }
+
+            return Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(
+                  color: borderColor,
+                  width: 1.5,
+                ),
+              ),
+              child: ListTile(
+                title: Text(options[index]),
+                leading: Icon(
+                  isSelected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  color: isSelected
+                      ? AppColors.emerald
+                      : AppColors.muted,
+                ),
+                onTap: selectedAnswer == null
+                    ? () => selectAnswer(index)
+                    : null,
+              ),
+            );
+          }),
+
+          if (selectedAnswer != null) ...[
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      selectedAnswer == correctAnswer
+                          ? 'Correct answer!'
+                          : 'Not quite. The correct answer is ${options[correctAnswer]}.',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: selectedAnswer == correctAnswer
+                            ? AppColors.emerald
+                            : Colors.redAccent,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      question['explanation'] as String,
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 15),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: nextQuestion,
+                child: Text(
+                  currentQuestion == questions.length - 1
+                      ? 'View results'
+                      : 'Next question',
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 
 
 
