@@ -3097,6 +3097,349 @@ class EngineLubricationLessonScreen extends StatelessWidget {
   }
 }
 
+class EngineLubricationQuizScreen extends StatefulWidget {
+  const EngineLubricationQuizScreen({super.key});
+
+  @override
+  State<EngineLubricationQuizScreen> createState() =>
+      _EngineLubricationQuizScreenState();
+}
+
+class _EngineLubricationQuizScreenState
+    extends State<EngineLubricationQuizScreen> {
+  int currentQuestion = 0;
+  int? selectedAnswer;
+  int score = 0;
+  bool completed = false;
+
+  final List<Map<String, dynamic>> questions = [
+    {
+      'question': 'What is the primary purpose of engine oil?',
+      'options': [
+        'To increase engine noise',
+        'To reduce friction and wear',
+        'To increase fuel consumption',
+        'To cool the exhaust pipe',
+      ],
+      'answer': 1,
+      'explanation':
+          'Engine oil forms a lubricating film between moving surfaces, '
+          'reducing friction and wear. It also helps control heat and '
+          'protect internal components.',
+    },
+    {
+      'question': 'Where is engine oil stored in a typical wet-sump system?',
+      'options': [
+        'Inside the fuel tank',
+        'Inside the exhaust system',
+        'In the lower crankcase or sump',
+        'Inside the air filter',
+      ],
+      'answer': 2,
+      'explanation':
+          'A wet-sump system stores its oil in the engine sump. '
+          'The oil pump draws oil from this reservoir and circulates it '
+          'through the engine.',
+    },
+    {
+      'question': 'What is the main function of the oil pump?',
+      'options': [
+        'To circulate oil through the engine',
+        'To pump fuel into the carburettor',
+        'To increase compression',
+        'To control ignition timing',
+      ],
+      'answer': 0,
+      'explanation':
+          'The oil pump moves engine oil through lubrication passages '
+          'so that important moving components receive an adequate '
+          'supply of lubricant.',
+    },
+    {
+      'question': 'What does oil viscosity describe?',
+      'options': [
+        'The colour of the oil',
+        'The smell of the oil',
+        'The amount of oil in the engine',
+        'The resistance of oil to flow',
+      ],
+      'answer': 3,
+      'explanation':
+          'Viscosity describes a fluid’s resistance to flow. '
+          'Oil viscosity changes with temperature, which is why '
+          'the correct SAE grade is important.',
+    },
+    {
+      'question': 'Which condition can cause oil starvation?',
+      'options': [
+        'Correct oil level',
+        'Blocked oil passages',
+        'Correct oil circulation',
+        'Regular oil maintenance',
+      ],
+      'answer': 1,
+      'explanation':
+          'Blocked oil passages can prevent lubricant from reaching '
+          'engine components. Low oil level, pump failure and oil '
+          'leaks can also cause oil starvation.',
+    },
+    {
+      'question': 'What can happen when an engine operates without '
+          'sufficient lubrication?',
+      'options': [
+        'Reduced mechanical wear',
+        'Improved bearing life',
+        'Overheating and component damage',
+        'Increased oil circulation',
+      ],
+      'answer': 2,
+      'explanation':
+          'Insufficient lubrication increases friction and heat. '
+          'This can damage bearings, piston assemblies and other '
+          'internal components, potentially causing engine seizure.',
+    },
+    {
+      'question': 'What should a mechanic check before refilling '
+          'engine oil?',
+      'options': [
+        'The oil specification recommended by the manufacturer',
+        'The colour of the motorcycle paint',
+        'The tyre pressure only',
+        'The headlight brightness',
+      ],
+      'answer': 0,
+      'explanation':
+          'Always identify the manufacturer’s recommended oil grade, '
+          'performance specification and refill quantity before '
+          'servicing the engine.',
+    },
+  ];
+
+  void selectAnswer(int index) {
+    if (selectedAnswer != null) return;
+
+    setState(() {
+      selectedAnswer = index;
+
+      if (index == questions[currentQuestion]['answer']) {
+        score++;
+      }
+    });
+  }
+
+  void nextQuestion() {
+    if (currentQuestion < questions.length - 1) {
+      setState(() {
+        currentQuestion++;
+        selectedAnswer = null;
+      });
+    } else {
+      setState(() {
+        completed = true;
+      });
+    }
+  }
+
+  void restartQuiz() {
+    setState(() {
+      currentQuestion = 0;
+      selectedAnswer = null;
+      score = 0;
+      completed = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (completed) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Quiz results'),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.emoji_events,
+                  color: AppColors.emerald,
+                  size: 65,
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'Lesson completed!',
+                  style: TextStyle(
+                    fontSize: 23,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '$score out of ${questions.length}',
+                  style: const TextStyle(
+                    color: AppColors.emerald,
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  score == questions.length
+                      ? 'Excellent work! You answered every question correctly.'
+                      : 'Good effort! Review the explanations and try again.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 25),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: restartQuiz,
+                    child: const Text('Try again'),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Back to lesson'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final question = questions[currentQuestion];
+    final options = question['options'] as List<String>;
+    final correctAnswer = question['answer'] as int;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Knowledge check'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text(
+            'QUESTION ${currentQuestion + 1} OF ${questions.length}',
+            style: const TextStyle(
+              color: AppColors.emerald,
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 12),
+          LinearProgressIndicator(
+            value: (currentQuestion + 1) / questions.length,
+            backgroundColor: AppColors.muted.withValues(alpha: 0.2),
+            color: AppColors.emerald,
+          ),
+          const SizedBox(height: 28),
+          Text(
+            question['question'] as String,
+            style: const TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 22),
+
+          ...List.generate(options.length, (index) {
+            final isSelected = selectedAnswer == index;
+            final isCorrect = index == correctAnswer;
+
+            Color borderColor = Colors.transparent;
+
+            if (selectedAnswer != null && isCorrect) {
+              borderColor = AppColors.emerald;
+            } else if (isSelected && !isCorrect) {
+              borderColor = Colors.redAccent;
+            }
+
+            return Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(
+                  color: borderColor,
+                  width: 1.5,
+                ),
+              ),
+              child: ListTile(
+                title: Text(options[index]),
+                leading: Icon(
+                  isSelected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  color: isSelected
+                      ? AppColors.emerald
+                      : AppColors.muted,
+                ),
+                onTap: selectedAnswer == null
+                    ? () => selectAnswer(index)
+                    : null,
+              ),
+            );
+          }),
+
+          if (selectedAnswer != null) ...[
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      selectedAnswer == correctAnswer
+                          ? 'Correct answer!'
+                          : 'Not quite. The correct answer is '
+                              '${options[correctAnswer]}.',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: selectedAnswer == correctAnswer
+                            ? AppColors.emerald
+                            : Colors.redAccent,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      question['explanation'] as String,
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 15),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: nextQuestion,
+                child: Text(
+                  currentQuestion == questions.length - 1
+                      ? 'View results'
+                      : 'Next question',
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+
 
 class FourStrokeQuizScreen extends StatefulWidget {
   const FourStrokeQuizScreen({super.key});
