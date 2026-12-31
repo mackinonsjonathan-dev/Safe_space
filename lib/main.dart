@@ -2728,6 +2728,18 @@ class FourStrokeLessonScreen extends StatelessWidget {
               height: 1.6,
             ),
           ),
+          const SizedBox(height: 20),
+
+ClipRRect(
+  borderRadius: BorderRadius.circular(14),
+  child: Image.asset(
+    'assets/images/four_stroke_engine_diagram.png',
+    width: double.infinity,
+    fit: BoxFit.contain,
+  ),
+),
+
+const SizedBox(height: 20),
           const SizedBox(height: 22),
 
           lessonSection(
