@@ -2558,6 +2558,7 @@ class MotorcycleMaintenanceLessonsScreen
     child: InkWell(
       borderRadius: BorderRadius.circular(12),
       
+
 onTap: lesson['number'] == '01'
     ? () {
         Navigator.of(context).push(
@@ -2585,7 +2586,17 @@ onTap: lesson['number'] == '01'
                   ),
                 );
               }
-            : null,
+            : lesson['number'] == '04'
+                ? () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (context) =>
+                            const EngineDiagnosticsLessonScreen(),
+                      ),
+                    );
+                  }
+                : null,
+      
       child: Padding(
         padding: const EdgeInsets.all(15),
         child: Row(
@@ -2634,7 +2645,8 @@ onTap: lesson['number'] == '01'
                   Text(
                     lesson['number'] == '01' ||
                     lesson['number'] == '02' ||
-                    lesson['number'] == '03'
+                    lesson['number'] == '03' ||
+                    lesson['number'] == '04'
                       ? 'Start learning'
                       : 'Content coming soon',
                     style: const TextStyle(
