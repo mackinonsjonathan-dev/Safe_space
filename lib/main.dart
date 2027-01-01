@@ -3363,6 +3363,362 @@ class EngineCoolingLessonScreen extends StatelessWidget {
               ),
             ),
           ),
+          
+          const SizedBox(height: 25),
+
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        const EngineCoolingQuizScreen(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.quiz),
+              label: const Text('Test your knowledge'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class EngineCoolingQuizScreen extends StatefulWidget {
+  const EngineCoolingQuizScreen({super.key});
+
+  @override
+  State<EngineCoolingQuizScreen> createState() =>
+      _EngineCoolingQuizScreenState();
+}
+
+class _EngineCoolingQuizScreenState
+    extends State<EngineCoolingQuizScreen> {
+  int currentQuestion = 0;
+  int? selectedAnswer;
+  int score = 0;
+  bool completed = false;
+
+  final List<Map<String, dynamic>> questions = [
+    {
+      'question': 'Why does an engine need a cooling system?',
+      'options': [
+        'To increase engine friction',
+        'To prevent excessive operating temperatures',
+        'To increase exhaust noise',
+        'To reduce fuel tank capacity',
+      ],
+      'answer': 1,
+      'explanation':
+          'Cooling removes excess heat and helps protect internal '
+          'components from overheating and damage.',
+    },
+    {
+      'question': 'What is the main purpose of cooling fins?',
+      'options': [
+        'To increase the engine weight',
+        'To store engine oil',
+        'To increase surface area for heat dissipation',
+        'To control ignition timing',
+      ],
+      'answer': 2,
+      'explanation':
+          'Cooling fins increase the surface area exposed to air, '
+          'allowing heat to transfer more effectively from the engine.',
+    },
+    {
+      'question': 'Which component circulates coolant in a '
+          'typical liquid-cooled motorcycle engine?',
+      'options': [
+        'Water pump',
+        'Oil filter',
+        'Carburettor',
+        'Clutch assembly',
+      ],
+      'answer': 0,
+      'explanation':
+          'The water pump circulates coolant through the engine '
+          'and radiator to carry heat away from hot components.',
+    },
+    {
+      'question': 'What is the main function of a radiator?',
+      'options': [
+        'To increase fuel pressure',
+        'To store engine oil',
+        'To increase compression',
+        'To transfer heat from coolant to surrounding air',
+      ],
+      'answer': 3,
+      'explanation':
+          'The radiator releases heat from the hot coolant into '
+          'the surrounding air as air passes through its core.',
+    },
+    {
+      'question': 'What does a thermostat do in a liquid-cooling system?',
+      'options': [
+        'Controls ignition spark',
+        'Regulates coolant flow according to temperature',
+        'Increases engine compression',
+        'Controls fuel injection pressure',
+      ],
+      'answer': 1,
+      'explanation':
+          'The thermostat regulates coolant flow to help the engine '
+          'reach and maintain its designed operating temperature.',
+    },
+    {
+      'question': 'Which of these can cause engine overheating?',
+      'options': [
+        'Correct coolant level',
+        'Clean cooling fins',
+        'Blocked radiator or cooling passages',
+        'Proper airflow',
+      ],
+      'answer': 2,
+      'explanation':
+          'A blocked radiator or cooling passage can restrict heat '
+          'transfer or coolant circulation, causing overheating.',
+    },
+    {
+      'question': 'Why should a mechanic never remove a radiator cap '
+          'from a hot pressurized cooling system?',
+      'options': [
+        'Hot coolant and steam can escape and cause severe burns',
+        'It increases tyre pressure',
+        'It damages the battery',
+        'It changes ignition timing',
+      ],
+      'answer': 0,
+      'explanation':
+          'A hot cooling system can be pressurized. Opening it can '
+          'release boiling coolant and steam, causing serious burns. '
+          'Allow it to cool before inspection.',
+    },
+  ];
+
+  void selectAnswer(int index) {
+    if (selectedAnswer != null) return;
+
+    setState(() {
+      selectedAnswer = index;
+
+      if (index == questions[currentQuestion]['answer']) {
+        score++;
+      }
+    });
+  }
+
+  void nextQuestion() {
+    if (currentQuestion < questions.length - 1) {
+      setState(() {
+        currentQuestion++;
+        selectedAnswer = null;
+      });
+    } else {
+      setState(() {
+        completed = true;
+      });
+    }
+  }
+
+  void restartQuiz() {
+    setState(() {
+      currentQuestion = 0;
+      selectedAnswer = null;
+      score = 0;
+      completed = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (completed) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Quiz results'),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.emoji_events,
+                  color: AppColors.emerald,
+                  size: 65,
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'Lesson completed!',
+                  style: TextStyle(
+                    fontSize: 23,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '$score out of ${questions.length}',
+                  style: const TextStyle(
+                    color: AppColors.emerald,
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  score == questions.length
+                      ? 'Excellent work! You answered every question correctly.'
+                      : 'Good effort! Review the explanations and try again.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 25),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: restartQuiz,
+                    child: const Text('Try again'),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Back to lesson'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final question = questions[currentQuestion];
+    final options = question['options'] as List<String>;
+    final correctAnswer = question['answer'] as int;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Knowledge check'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text(
+            'QUESTION ${currentQuestion + 1} OF ${questions.length}',
+            style: const TextStyle(
+              color: AppColors.emerald,
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 12),
+          LinearProgressIndicator(
+            value: (currentQuestion + 1) / questions.length,
+            backgroundColor:
+                AppColors.muted.withValues(alpha: 0.2),
+            color: AppColors.emerald,
+          ),
+          const SizedBox(height: 28),
+          Text(
+            question['question'] as String,
+            style: const TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 22),
+
+          ...List.generate(options.length, (index) {
+            final isSelected = selectedAnswer == index;
+            final isCorrect = index == correctAnswer;
+
+            Color borderColor = Colors.transparent;
+
+            if (selectedAnswer != null && isCorrect) {
+              borderColor = AppColors.emerald;
+            } else if (isSelected && !isCorrect) {
+              borderColor = Colors.redAccent;
+            }
+
+            return Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(
+                  color: borderColor,
+                  width: 1.5,
+                ),
+              ),
+              child: ListTile(
+                title: Text(options[index]),
+                leading: Icon(
+                  isSelected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  color: isSelected
+                      ? AppColors.emerald
+                      : AppColors.muted,
+                ),
+                onTap: selectedAnswer == null
+                    ? () => selectAnswer(index)
+                    : null,
+              ),
+            );
+          }),
+
+          if (selectedAnswer != null) ...[
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      selectedAnswer == correctAnswer
+                          ? 'Correct answer!'
+                          : 'Not quite. The correct answer is '
+                              '${options[correctAnswer]}.',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: selectedAnswer == correctAnswer
+                            ? AppColors.emerald
+                            : Colors.redAccent,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      question['explanation'] as String,
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 15),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: nextQuestion,
+                child: Text(
+                  currentQuestion == questions.length - 1
+                      ? 'View results'
+                      : 'Next question',
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
