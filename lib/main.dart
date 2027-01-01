@@ -3388,6 +3388,144 @@ class EngineCoolingLessonScreen extends StatelessWidget {
   }
 }
 
+class EngineDiagnosticsLessonScreen extends StatelessWidget {
+  const EngineDiagnosticsLessonScreen({super.key});
+
+  static const sections = [
+    {
+      'title': '1. Introduction to engine diagnostics',
+      'content':
+          'Engine diagnostics is the systematic process of identifying faults by observing symptoms, performing tests and interpreting results.\n\n'
+          'Start by confirming the complaint. Check the engine oil, fuel supply, wiring and visible connections before dismantling anything.\n\n'
+          'A good mechanic tests before replacing parts.'
+    },
+    {
+      'title': '2. Compression testing',
+      'content':
+          'A compression test measures the pressure developed inside the cylinder during cranking.\n\n'
+          'Low compression may result from worn piston rings, damaged valves, incorrect valve clearance, poor valve sealing or a damaged head gasket.\n\n'
+          'Disable ignition and fuel safely, remove the spark plug, fit the correct compression gauge and crank the engine consistently. Compare readings with the manufacturer specification.'
+    },
+    {
+      'title': '3. Spark and ignition testing',
+      'content':
+          'The ignition system produces the high voltage needed to create a spark at the spark plug.\n\n'
+          'Inspect the plug for fouling, cracks, worn electrodes and incorrect gap. Check the plug cap, ignition coil, wiring, earth connections and CDI system where fitted.\n\n'
+          'Use an appropriate spark tester. Never hold a spark plug or ignition lead by hand while testing.'
+    },
+    {
+      'title': '4. Fuel system diagnosis',
+      'content':
+          'An engine needs the correct fuel supply and air-fuel mixture to run properly.\n\n'
+          'Check fuel level, tank ventilation, fuel tap, hoses, filter and carburettor passages. A blocked pilot jet may cause poor idling, while a blocked main jet can affect higher throttle operation.\n\n'
+          'Also inspect the air filter and intake manifold for restrictions or air leaks.'
+    },
+    {
+      'title': '5. Valve clearance and timing',
+      'content':
+          'Valve clearance allows room for expansion as engine components heat up.\n\n'
+          'Too little clearance may prevent a valve from closing fully, causing compression loss. Excessive clearance can produce tapping noise and alter valve operation.\n\n'
+          'Check clearance with a feeler gauge when the engine is cold unless the manufacturer specifies otherwise. Confirm the crankshaft timing mark and camshaft timing marks are correctly aligned.'
+    },
+    {
+      'title': '6. Mechanical noise diagnosis',
+      'content':
+          'Different mechanical faults can produce different noises.\n\n'
+          'Tapping may be associated with valve clearance or valve train wear. Knocking may indicate bearing, piston or connecting rod problems. Rattling can come from loose components or timing-chain wear.\n\n'
+          'Noise alone does not confirm a fault. Identify when it occurs, where it comes from and whether it changes with engine speed or load.'
+    },
+    {
+      'title': '7. Systematic troubleshooting',
+      'content':
+          'Use a consistent diagnostic sequence:\n\n'
+          '1. Confirm the reported symptom.\n'
+          '2. Inspect the engine visually.\n'
+          '3. Check fuel, air and ignition.\n'
+          '4. Measure compression when necessary.\n'
+          '5. Check valve clearance and timing.\n'
+          '6. Investigate mechanical noise.\n'
+          '7. Repair the confirmed fault and retest.\n\n'
+          'Record your findings. Avoid replacing components based only on assumptions.'
+    },
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Engine Diagnostics'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text(
+            'ENGINE DIAGNOSTICS',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Learn how to identify engine faults through observation, testing and technical reasoning.',
+            style: TextStyle(fontSize: 15),
+          ),
+          const SizedBox(height: 20),
+
+          ...sections.map((section) {
+            return Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              child: ExpansionTile(
+                title: Text(
+                  section['title']!,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                childrenPadding: const EdgeInsets.fromLTRB(
+                  16, 0, 16, 16,
+                ),
+                children: [
+                  Text(
+                    section['content']!,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+
+          const SizedBox(height: 16),
+          const Text(
+            'Workshop knowledge is built through careful testing, accurate measurements and correct interpretation of results.',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          ElevatedButton.icon(
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Engine diagnostics quiz will be added next.',
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.quiz),
+            label: const Text('Take Engine Diagnostics Quiz'),
+          ),
+        ],
+      ),
+    );
+  }
+}
 class EngineCoolingQuizScreen extends StatefulWidget {
   const EngineCoolingQuizScreen({super.key});
 
