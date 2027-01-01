@@ -3538,6 +3538,312 @@ class EngineDiagnosticsLessonScreen extends StatelessWidget {
     );
   }
 }
+
+class EngineDiagnosticsQuizScreen extends StatefulWidget {
+  const EngineDiagnosticsQuizScreen({super.key});
+
+  @override
+  State<EngineDiagnosticsQuizScreen> createState() =>
+      _EngineDiagnosticsQuizScreenState();
+}
+
+class _EngineDiagnosticsQuizScreenState
+    extends State<EngineDiagnosticsQuizScreen> {
+  static const questions = [
+    {
+      'question': 'What is the main purpose of engine diagnostics?',
+      'options': [
+        'To replace engine parts regularly',
+        'To identify faults through observation and testing',
+        'To increase engine weight',
+        'To change engine colour',
+      ],
+      'correct': 1,
+      'explanation':
+          'Engine diagnostics helps identify the actual cause of a problem before repairs are made.'
+    },
+    {
+      'question': 'What does a compression test measure?',
+      'options': [
+        'Fuel tank pressure',
+        'Battery voltage',
+        'Pressure developed inside the cylinder',
+        'Oil temperature',
+      ],
+      'correct': 2,
+      'explanation':
+          'A compression gauge measures the pressure developed inside the cylinder during cranking.'
+    },
+    {
+      'question': 'Which tool is appropriate for checking ignition spark safely?',
+      'options': [
+        'Feeler gauge',
+        'Spark tester',
+        'Torque wrench',
+        'Vernier caliper',
+      ],
+      'correct': 1,
+      'explanation':
+          'A suitable spark tester allows you to check ignition output without holding an ignition lead or spark plug by hand.'
+    },
+    {
+      'question': 'What can a blocked pilot jet cause?',
+      'options': [
+        'Poor engine idling',
+        'Excessive tyre pressure',
+        'A damaged battery case',
+        'Loose wheel spokes',
+      ],
+      'correct': 0,
+      'explanation':
+          'The pilot jet supplies fuel for low-throttle operation. A blockage can cause poor or unstable idling.'
+    },
+    {
+      'question': 'What can happen when valve clearance is too small?',
+      'options': [
+        'The fuel tank becomes pressurised',
+        'A valve may fail to close fully',
+        'The battery voltage increases',
+        'The chain becomes tighter',
+      ],
+      'correct': 1,
+      'explanation':
+          'Insufficient valve clearance can prevent a valve from closing fully and may cause compression loss.'
+    },
+    {
+      'question': 'What may cause excessive tapping noise in an engine?',
+      'options': [
+        'Excessive valve clearance',
+        'Correct tyre pressure',
+        'A full fuel tank',
+        'A clean air filter',
+      ],
+      'correct': 0,
+      'explanation':
+          'Excessive valve clearance can produce tapping noise, although other mechanical causes should also be investigated.'
+    },
+    {
+      'question': 'What should a mechanic do before replacing a suspected faulty component?',
+      'options': [
+        'Replace several parts at once',
+        'Ignore the symptoms',
+        'Perform tests to confirm the fault',
+        'Increase engine speed immediately',
+      ],
+      'correct': 2,
+      'explanation':
+          'A systematic mechanic confirms the fault through inspection and testing instead of replacing parts based on assumptions.'
+    },
+  ];
+
+  late List<int?> selectedAnswers;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedAnswers = List<int?>.filled(questions.length, null);
+  }
+
+  int get answeredCount =>
+      selectedAnswers.where((answer) => answer != null).length;
+
+  int get score {
+    int total = 0;
+
+    for (int i = 0; i < questions.length; i++) {
+      if (selectedAnswers[i] == questions[i]['correct']) {
+        total++;
+      }
+    }
+
+    return total;
+  }
+
+  void answerQuestion(int questionIndex, int answerIndex) {
+    if (selectedAnswers[questionIndex] != null) return;
+
+    setState(() {
+      selectedAnswers[questionIndex] = answerIndex;
+    });
+  }
+
+  void restartQuiz() {
+    setState(() {
+      selectedAnswers =
+          List<int?>.filled(questions.length, null);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final quizCompleted = answeredCount == questions.length;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Engine Diagnostics Quiz'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text(
+            'TEST YOUR KNOWLEDGE',
+            style: TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Answer each question to test your understanding of engine diagnostics.',
+            style: TextStyle(fontSize: 15),
+          ),
+          const SizedBox(height: 16),
+
+          LinearProgressIndicator(
+            value: answeredCount / questions.length,
+            minHeight: 7,
+          ),
+          const SizedBox(height: 8),
+
+          Text(
+            '$answeredCount of ${questions.length} questions answered',
+            style: const TextStyle(fontWeight: FontWeight.w500),
+          ),
+          const SizedBox(height: 16),
+
+          ...List.generate(questions.length, (index) {
+            final question = questions[index];
+            final options = question['options'] as List<String>;
+            final correctAnswer = question['correct'] as int;
+            final selected = selectedAnswers[index];
+
+            return Card(
+              margin: const EdgeInsets.only(bottom: 16),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Question ${index + 1}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.teal,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+
+                    Text(
+                      question['question'] as String,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    ...List.generate(options.length, (optionIndex) {
+                      final isSelected = selected == optionIndex;
+                      final isCorrect = optionIndex == correctAnswer;
+
+                      Color? tileColor;
+
+                      if (selected != null && isCorrect) {
+                        tileColor = Colors.green.withOpacity(0.15);
+                      } else if (isSelected && !isCorrect) {
+                        tileColor = Colors.red.withOpacity(0.15);
+                      }
+
+                      return Card(
+                        color: tileColor,
+                        child: ListTile(
+                          title: Text(options[optionIndex]),
+                          leading: Icon(
+                            selected != null && isCorrect
+                                ? Icons.check_circle
+                                : isSelected
+                                    ? Icons.cancel
+                                    : Icons.circle_outlined,
+                            color: selected != null && isCorrect
+                                ? Colors.green
+                                : isSelected
+                                    ? Colors.red
+                                    : null,
+                          ),
+                          onTap: selected == null
+                              ? () => answerQuestion(
+                                    index,
+                                    optionIndex,
+                                  )
+                              : null,
+                        ),
+                      );
+                    }),
+
+                    if (selected != null) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        selected == correctAnswer
+                            ? 'Correct answer!'
+                            : 'Incorrect answer.',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: selected == correctAnswer
+                              ? Colors.green
+                              : Colors.red,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        question['explanation'] as String,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          }),
+
+          if (quizCompleted) ...[
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.emoji_events,
+                      size: 45,
+                      color: Colors.amber,
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Quiz completed!',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'You passed $score out of ${questions.length} questions.',
+                      style: const TextStyle(fontSize: 17),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton.icon(
+                      onPressed: restartQuiz,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Try Again'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
 class EngineCoolingQuizScreen extends StatefulWidget {
   const EngineCoolingQuizScreen({super.key});
 
