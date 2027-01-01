@@ -3107,6 +3107,256 @@ class EngineLubricationLessonScreen extends StatelessWidget {
   }
 }
 
+class EngineCoolingLessonScreen extends StatelessWidget {
+  const EngineCoolingLessonScreen({super.key});
+
+  Widget lessonSection(
+    String title,
+    String explanation,
+    IconData icon,
+  ) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              icon,
+              color: AppColors.emerald,
+              size: 27,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    explanation,
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      height: 1.6,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Engine cooling'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Text(
+            'MODULE 03',
+            style: TextStyle(
+              color: AppColors.emerald,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.2,
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Understanding Engine Cooling',
+            style: TextStyle(
+              fontSize: 25,
+              fontWeight: FontWeight.bold,
+              height: 1.3,
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'An internal combustion engine produces a significant '
+            'amount of heat during operation. The cooling system '
+            'controls engine temperature and prevents excessive '
+            'heat from damaging internal components.',
+            style: TextStyle(
+              color: AppColors.muted,
+              height: 1.6,
+            ),
+          ),
+
+          const SizedBox(height: 25),
+
+          lessonSection(
+            '1. Why engines need cooling',
+            'During combustion, fuel releases thermal energy. '
+            'Some of this energy produces mechanical work, while '
+            'the remaining energy is transferred into the engine '
+            'components and exhaust.\n\n'
+            'Cooling is necessary to:\n'
+            '• Prevent excessive engine temperatures.\n'
+            '• Maintain proper operating clearances.\n'
+            '• Protect pistons, cylinders, valves and bearings.\n'
+            '• Help maintain lubricating oil performance.\n'
+            '• Reduce the risk of overheating and engine seizure.\n\n'
+            'An engine must also reach its designed operating '
+            'temperature. Excessive cooling can affect efficiency '
+            'and engine performance.',
+            Icons.thermostat,
+          ),
+
+          lessonSection(
+            '2. Air-cooling systems',
+            'Air-cooled engines transfer heat directly from the '
+            'engine surfaces into the surrounding air.\n\n'
+            'Cooling fins are formed around the cylinder and '
+            'cylinder head to increase the surface area exposed '
+            'to airflow.\n\n'
+            'As air passes over these fins, heat moves from the '
+            'hot metal surfaces into the air.\n\n'
+            'Some motorcycles use forced airflow from a fan, '
+            'while many rely mainly on air movement as the '
+            'motorcycle travels.\n\n'
+            'Workshop inspection:\n'
+            '• Check for damaged or broken cooling fins.\n'
+            '• Remove dirt and debris blocking airflow.\n'
+            '• Inspect fan operation where fitted.',
+            Icons.air,
+          ),
+
+          lessonSection(
+            '3. Liquid-cooling systems',
+            'Liquid-cooled engines use coolant to transfer heat '
+            'away from hot engine components.\n\n'
+            'A typical system contains:\n'
+            '• Radiator: transfers heat from coolant to air.\n'
+            '• Water pump: circulates coolant.\n'
+            '• Coolant passages: carry coolant through the engine.\n'
+            '• Thermostat: regulates coolant flow according to '
+            'temperature.\n'
+            '• Cooling fan: helps move air through the radiator '
+            'when necessary.\n'
+            '• Hoses: connect the cooling-system components.\n\n'
+            'Coolant absorbs heat inside the engine and carries '
+            'it to the radiator, where the heat is released into '
+            'the surrounding air.',
+            Icons.water_drop,
+          ),
+
+          lessonSection(
+            '4. Understanding heat transfer',
+            'Engine cooling involves three main heat-transfer '
+            'processes:\n\n'
+            'Conduction: heat moves through solid materials, '
+            'such as from the cylinder wall into cooling fins.\n\n'
+            'Convection: heat transfers between a surface and '
+            'a moving fluid, such as air passing over cooling '
+            'fins or coolant flowing through engine passages.\n\n'
+            'Radiation: heat is transferred through electromagnetic '
+            'waves without requiring direct contact.\n\n'
+            'In motorcycle cooling systems, conduction and '
+            'convection play particularly important roles.',
+            Icons.device_thermostat,
+          ),
+
+          lessonSection(
+            '5. Engine overheating',
+            'Overheating occurs when the engine cannot remove '
+            'heat quickly enough to maintain its intended '
+            'operating temperature.\n\n'
+            'Possible causes in air-cooled engines:\n'
+            '• Blocked cooling fins.\n'
+            '• Insufficient airflow.\n'
+            '• Incorrect fuel mixture or ignition timing.\n'
+            '• Excessive engine load.\n\n'
+            'Possible causes in liquid-cooled engines:\n'
+            '• Low coolant level or coolant leakage.\n'
+            '• Faulty water pump.\n'
+            '• Blocked radiator.\n'
+            '• Faulty thermostat.\n'
+            '• Cooling fan failure.\n'
+            '• Air trapped in the cooling system.\n\n'
+            'Continued overheating can cause loss of lubrication, '
+            'distortion of engine components and serious engine '
+            'damage.',
+            Icons.warning_amber,
+          ),
+
+          lessonSection(
+            '6. Cooling-system inspection and maintenance',
+            'A systematic inspection helps identify cooling '
+            'problems before they cause serious engine damage.\n\n'
+            'For air-cooled engines:\n'
+            '• Inspect cooling fins for damage.\n'
+            '• Clean accumulated dirt and debris.\n'
+            '• Check the airflow path and fan where fitted.\n\n'
+            'For liquid-cooled engines:\n'
+            '• Check coolant level when the engine is cold.\n'
+            '• Inspect hoses, clamps and radiator for leakage.\n'
+            '• Check radiator condition and airflow.\n'
+            '• Verify cooling fan operation.\n'
+            '• Check thermostat and water-pump operation where '
+            'necessary.\n'
+            '• Use the manufacturer-recommended coolant and '
+            'service procedure.\n\n'
+            'Never remove a radiator cap from a hot, pressurized '
+            'cooling system.',
+            Icons.build,
+          ),
+
+          const SizedBox(height: 12),
+
+          Card(
+            color: AppColors.emerald.withValues(alpha: 0.10),
+            child: const Padding(
+              padding: EdgeInsets.all(17),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'WORKSHOP KNOWLEDGE',
+                    style: TextStyle(
+                      color: AppColors.emerald,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    'When diagnosing an overheating motorcycle, '
+                    'do not immediately replace the thermostat or '
+                    'water pump.\n\n'
+                    'Start by identifying whether the engine is '
+                    'air-cooled or liquid-cooled. Check the '
+                    'relevant cooling components and verify the '
+                    'actual temperature using an appropriate '
+                    'measuring method.\n\n'
+                    'For liquid-cooled engines, inspect coolant '
+                    'level, leaks, radiator airflow, fan operation '
+                    'and circulation. Follow the manufacturer’s '
+                    'diagnostic procedure before replacing parts.',
+                    style: TextStyle(
+                      color: AppColors.muted,
+                      height: 1.6,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 class EngineLubricationQuizScreen extends StatefulWidget {
   const EngineLubricationQuizScreen({super.key});
 
