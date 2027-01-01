@@ -2557,7 +2557,8 @@ class MotorcycleMaintenanceLessonsScreen
     margin: const EdgeInsets.only(bottom: 12),
     child: InkWell(
       borderRadius: BorderRadius.circular(12),
-      onTap: lesson['number'] == '01'
+      
+onTap: lesson['number'] == '01'
     ? () {
         Navigator.of(context).push(
           MaterialPageRoute<void>(
@@ -2575,7 +2576,16 @@ class MotorcycleMaintenanceLessonsScreen
               ),
             );
           }
-        : null,
+        : lesson['number'] == '03'
+            ? () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) =>
+                        const EngineCoolingLessonScreen(),
+                  ),
+                );
+              }
+            : null,
       child: Padding(
         padding: const EdgeInsets.all(15),
         child: Row(
@@ -2623,9 +2633,10 @@ class MotorcycleMaintenanceLessonsScreen
                   const SizedBox(height: 9),
                   Text(
                     lesson['number'] == '01' ||
-                    lesson['number'] == '02'
-                    ? 'Start learning'
-                    : 'Content coming soon',
+                    lesson['number'] == '02' ||
+                    lesson['number'] == '03'
+                      ? 'Start learning'
+                      : 'Content coming soon',
                     style: const TextStyle(
                       color: Color(0xFF6ED6AC),
                       fontSize: 11,
