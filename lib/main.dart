@@ -2593,15 +2593,24 @@ onTap: lesson['number'] == '01'
                 );
               }
             : lesson['number'] == '04'
-                ? () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (context) =>
-                            const EngineDiagnosticsLessonScreen(),
-                      ),
-                    );
-                  }
-                : null,
+    ? () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (context) =>
+                const EngineDiagnosticsLessonScreen(),
+          ),
+        );
+      }
+    : lesson['number'] == '05'
+        ? () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) =>
+                    const MotorcycleElectricalLessonScreen(),
+              ),
+            );
+          }
+        : null,
       
       child: Padding(
         padding: const EdgeInsets.all(15),
@@ -2652,7 +2661,8 @@ onTap: lesson['number'] == '01'
                     lesson['number'] == '01' ||
                     lesson['number'] == '02' ||
                     lesson['number'] == '03' ||
-                    lesson['number'] == '04'
+                    lesson['number'] == '04' ||
+                    lesson['number'] == '05'
                       ? 'Start learning'
                       : 'Content coming soon',
                     style: const TextStyle(
@@ -3849,6 +3859,159 @@ class _EngineDiagnosticsQuizScreenState
     );
   }
 }
+
+class MotorcycleElectricalLessonScreen extends StatelessWidget {
+  const MotorcycleElectricalLessonScreen({super.key});
+
+  static const sections = [
+    {
+      'title': '1. Electrical fundamentals',
+      'content':
+          'A motorcycle electrical system uses electrical energy to operate ignition, lighting, starting and other components.\n\n'
+          'Voltage (V) is electrical potential difference. Current (A) is the flow of electric charge. Resistance (Ω) opposes current flow. Power (W) is the rate of electrical energy transfer.\n\n'
+          'Ohm’s law: V = I × R.\n'
+          'Electrical power: P = V × I.\n\n'
+          'Understanding these relationships helps you diagnose wiring and component faults.'
+    },
+    {
+      'title': '2. Battery systems',
+      'content':
+          'The battery stores electrical energy and supplies power to electrical components, especially during engine starting.\n\n'
+          'Many motorcycles use a 12-volt lead-acid or AGM battery. Some newer motorcycles use lithium batteries.\n\n'
+          'Inspect battery terminals for corrosion and loose connections. Check battery voltage with a multimeter and compare it with the battery manufacturer’s specifications.\n\n'
+          'A battery can show reasonable resting voltage but still fail under load. A load test helps assess its condition.'
+    },
+    {
+      'title': '3. Charging systems',
+      'content':
+          'The charging system replenishes battery energy while the engine runs.\n\n'
+          'A typical motorcycle charging system includes a stator, rotor, regulator-rectifier and battery.\n\n'
+          'The stator generates alternating current (AC). The rectifier converts AC into direct current (DC), while the regulator controls charging voltage.\n\n'
+          'Charging faults may result from damaged stator windings, faulty regulator-rectifiers, poor connectors or damaged wiring.\n\n'
+          'Test according to the manufacturer’s procedure and specifications.'
+    },
+    {
+      'title': '4. Ignition circuits',
+      'content':
+          'The ignition system creates a high-voltage spark to ignite the compressed air-fuel mixture.\n\n'
+          'A common CDI ignition system includes a pickup coil, CDI unit, ignition coil and spark plug.\n\n'
+          'AC CDI systems obtain operating energy from an exciter winding. DC CDI systems receive power from the battery supply.\n\n'
+          'A faulty pickup, wiring connection, CDI unit, ignition coil or spark plug can interrupt ignition.\n\n'
+          'Use a suitable spark tester and follow safe testing procedures. Never handle exposed ignition leads during operation.'
+    },
+    {
+      'title': '5. Starting systems',
+      'content':
+          'An electric starting system uses battery power to turn the engine until combustion can continue independently.\n\n'
+          'Its main components include the battery, starter switch, starter relay or solenoid, starter motor and connecting cables.\n\n'
+          'If the starter does not turn, inspect battery condition, terminals, fuses, switches, safety interlocks and wiring before testing the relay and motor.\n\n'
+          'A clicking relay does not automatically mean the starter motor is faulty.'
+    },
+    {
+      'title': '6. Lighting and wiring',
+      'content':
+          'The electrical wiring harness connects the battery, switches, lamps, sensors and other electrical components.\n\n'
+          'Fuses protect circuits against excessive current. A fuse that repeatedly blows may indicate a short circuit or an overloaded circuit.\n\n'
+          'Inspect connectors, insulation, earth connections and wiring for corrosion, heat damage, loose terminals and broken conductors.\n\n'
+          'Never replace a fuse with one of a higher rating to hide an electrical fault.'
+    },
+    {
+      'title': '7. Electrical fault diagnosis',
+      'content':
+          'A multimeter is one of the most important tools for motorcycle electrical diagnosis.\n\n'
+          'Voltage mode measures potential difference. Resistance mode checks resistance and continuity. Current mode measures current when the meter is correctly connected in series.\n\n'
+          'Always select the correct meter function, range and socket. Never measure resistance on an energised circuit. Never connect a meter in current mode directly across a battery.\n\n'
+          'A systematic diagnostic process:\n\n'
+          '1. Confirm the electrical complaint.\n'
+          '2. Inspect the battery, fuses and connectors.\n'
+          '3. Check voltage and earth connections.\n'
+          '4. Test the relevant circuit using the wiring diagram.\n'
+          '5. Isolate the faulty component or connection.\n'
+          '6. Repair and retest the circuit.\n\n'
+          'Accurate measurements are more reliable than guessing and replacing parts.'
+    },
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Motorcycle Electrical Systems'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text(
+            'MOTORCYCLE ELECTRICAL SYSTEMS',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Understand electrical components, circuits, measurements and practical motorcycle troubleshooting.',
+            style: TextStyle(fontSize: 15),
+          ),
+          const SizedBox(height: 20),
+
+          ...sections.map((section) {
+            return Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              child: ExpansionTile(
+                title: Text(
+                  section['title']!,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                childrenPadding: const EdgeInsets.fromLTRB(
+                  16, 0, 16, 16,
+                ),
+                children: [
+                  Text(
+                    section['content']!,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+
+          const SizedBox(height: 16),
+          const Text(
+            'Workshop knowledge: Always use the correct wiring diagram, protect electrical circuits and verify your measurements before replacing components.',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          ElevatedButton.icon(
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Motorcycle electrical systems quiz will be added next.',
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.quiz),
+            label: const Text(
+              'Take Electrical Systems Quiz',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class EngineCoolingQuizScreen extends StatefulWidget {
   const EngineCoolingQuizScreen({super.key});
 
