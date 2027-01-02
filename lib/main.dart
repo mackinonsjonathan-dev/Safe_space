@@ -3521,18 +3521,17 @@ class EngineDiagnosticsLessonScreen extends StatelessWidget {
           const SizedBox(height: 20),
 
           ElevatedButton.icon(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Engine diagnostics quiz will be added next.',
-                  ),
-                ),
-              );
-            },
-            icon: const Icon(Icons.quiz),
-            label: const Text('Take Engine Diagnostics Quiz'),
-          ),
+  onPressed: () {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) =>
+            const EngineDiagnosticsQuizScreen(),
+      ),
+    );
+  },
+  icon: const Icon(Icons.quiz),
+  label: const Text('Take Engine Diagnostics Quiz'),
+),
         ],
       ),
     );
