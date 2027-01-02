@@ -4012,6 +4012,311 @@ class MotorcycleElectricalLessonScreen extends StatelessWidget {
   }
 }
 
+class MotorcycleElectricalQuizScreen extends StatefulWidget {
+  const MotorcycleElectricalQuizScreen({super.key});
+
+  @override
+  State<MotorcycleElectricalQuizScreen> createState() =>
+      _MotorcycleElectricalQuizScreenState();
+}
+
+class _MotorcycleElectricalQuizScreenState
+    extends State<MotorcycleElectricalQuizScreen> {
+  static const questions = [
+    {
+      'question': 'What does voltage measure?',
+      'options': [
+        'Electrical potential difference',
+        'Resistance to mechanical movement',
+        'Fuel pressure',
+        'Engine temperature',
+      ],
+      'correct': 0,
+      'explanation':
+          'Voltage is the electrical potential difference between two points in a circuit.'
+    },
+    {
+      'question': 'What is the main purpose of a motorcycle battery?',
+      'options': [
+        'To increase engine compression',
+        'To store and supply electrical energy',
+        'To cool the engine',
+        'To regulate tyre pressure',
+      ],
+      'correct': 1,
+      'explanation':
+          'The battery stores electrical energy and supplies power to electrical components, especially during starting.'
+    },
+    {
+      'question': 'What does a regulator-rectifier do?',
+      'options': [
+        'Controls fuel delivery',
+        'Converts AC to DC and regulates charging voltage',
+        'Increases engine compression',
+        'Controls valve clearance',
+      ],
+      'correct': 1,
+      'explanation':
+          'The rectifier converts AC into DC, while the regulator controls the charging voltage.'
+    },
+    {
+      'question': 'What is the function of a pickup coil in a typical CDI ignition system?',
+      'options': [
+        'To measure battery capacity',
+        'To provide an ignition timing signal',
+        'To operate the headlight',
+        'To charge the battery directly',
+      ],
+      'correct': 1,
+      'explanation':
+          'The pickup coil provides a timing signal that helps trigger the CDI ignition system.'
+    },
+    {
+      'question': 'Which component switches high current to the starter motor?',
+      'options': [
+        'Starter relay or solenoid',
+        'Spark plug',
+        'Headlight switch',
+        'Fuel tap',
+      ],
+      'correct': 0,
+      'explanation':
+          'The starter relay or solenoid switches the high current needed by the starter motor.'
+    },
+    {
+      'question': 'What is the purpose of an electrical fuse?',
+      'options': [
+        'To increase battery voltage',
+        'To protect a circuit from excessive current',
+        'To improve engine lubrication',
+        'To increase spark plug temperature',
+      ],
+      'correct': 1,
+      'explanation':
+          'A fuse opens the circuit when excessive current flows, helping protect wiring and components.'
+    },
+    {
+      'question': 'When should resistance be measured with a multimeter?',
+      'options': [
+        'On an energised circuit',
+        'While the engine is running',
+        'On a de-energised circuit',
+        'Directly across a running alternator',
+      ],
+      'correct': 2,
+      'explanation':
+          'Resistance should be measured on a de-energised circuit to protect the meter and obtain reliable readings.'
+    },
+  ];
+
+  late List<int?> selectedAnswers;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedAnswers = List<int?>.filled(questions.length, null);
+  }
+
+  int get answeredCount =>
+      selectedAnswers.where((answer) => answer != null).length;
+
+  int get score {
+    int total = 0;
+
+    for (int i = 0; i < questions.length; i++) {
+      if (selectedAnswers[i] == questions[i]['correct']) {
+        total++;
+      }
+    }
+
+    return total;
+  }
+
+  void answerQuestion(int questionIndex, int answerIndex) {
+    if (selectedAnswers[questionIndex] != null) return;
+
+    setState(() {
+      selectedAnswers[questionIndex] = answerIndex;
+    });
+  }
+
+  void restartQuiz() {
+    setState(() {
+      selectedAnswers =
+          List<int?>.filled(questions.length, null);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final quizCompleted = answeredCount == questions.length;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Electrical Systems Quiz'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text(
+            'TEST YOUR KNOWLEDGE',
+            style: TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Test your understanding of motorcycle electrical systems.',
+            style: TextStyle(fontSize: 15),
+          ),
+          const SizedBox(height: 16),
+
+          LinearProgressIndicator(
+            value: answeredCount / questions.length,
+            minHeight: 7,
+          ),
+          const SizedBox(height: 8),
+
+          Text(
+            '$answeredCount of ${questions.length} questions answered',
+            style: const TextStyle(fontWeight: FontWeight.w500),
+          ),
+          const SizedBox(height: 16),
+
+          ...List.generate(questions.length, (index) {
+            final question = questions[index];
+            final options = question['options'] as List<String>;
+            final correctAnswer = question['correct'] as int;
+            final selected = selectedAnswers[index];
+
+            return Card(
+              margin: const EdgeInsets.only(bottom: 16),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Question ${index + 1}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.teal,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+
+                    Text(
+                      question['question'] as String,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    ...List.generate(options.length, (optionIndex) {
+                      final isSelected = selected == optionIndex;
+                      final isCorrect = optionIndex == correctAnswer;
+
+                      Color? tileColor;
+
+                      if (selected != null && isCorrect) {
+                        tileColor = Colors.green.withOpacity(0.15);
+                      } else if (isSelected && !isCorrect) {
+                        tileColor = Colors.red.withOpacity(0.15);
+                      }
+
+                      return Card(
+                        color: tileColor,
+                        child: ListTile(
+                          title: Text(options[optionIndex]),
+                          leading: Icon(
+                            selected != null && isCorrect
+                                ? Icons.check_circle
+                                : isSelected
+                                    ? Icons.cancel
+                                    : Icons.circle_outlined,
+                            color: selected != null && isCorrect
+                                ? Colors.green
+                                : isSelected
+                                    ? Colors.red
+                                    : null,
+                          ),
+                          onTap: selected == null
+                              ? () => answerQuestion(
+                                    index,
+                                    optionIndex,
+                                  )
+                              : null,
+                        ),
+                      );
+                    }),
+
+                    if (selected != null) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        selected == correctAnswer
+                            ? 'Correct answer!'
+                            : 'Incorrect answer.',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: selected == correctAnswer
+                              ? Colors.green
+                              : Colors.red,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        question['explanation'] as String,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          }),
+
+          if (quizCompleted) ...[
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.emoji_events,
+                      size: 45,
+                      color: Colors.amber,
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Quiz completed!',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'You passed $score out of ${questions.length} questions.',
+                      style: const TextStyle(fontSize: 17),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton.icon(
+                      onPressed: restartQuiz,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Try Again'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
 class EngineCoolingQuizScreen extends StatefulWidget {
   const EngineCoolingQuizScreen({super.key});
 
