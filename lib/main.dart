@@ -3992,20 +3992,19 @@ class MotorcycleElectricalLessonScreen extends StatelessWidget {
           const SizedBox(height: 20),
 
           ElevatedButton.icon(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Motorcycle electrical systems quiz will be added next.',
-                  ),
-                ),
-              );
-            },
-            icon: const Icon(Icons.quiz),
-            label: const Text(
-              'Take Electrical Systems Quiz',
-            ),
-          ),
+  onPressed: () {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) =>
+            const MotorcycleElectricalQuizScreen(),
+      ),
+    );
+  },
+  icon: const Icon(Icons.quiz),
+  label: const Text(
+    'Take Electrical Systems Quiz',
+  ),
+),
         ],
       ),
     );
