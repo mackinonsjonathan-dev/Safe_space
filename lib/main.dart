@@ -2524,6 +2524,12 @@ class MotorcycleMaintenanceLessonsScreen
           'Explore compression testing, engine symptoms and fault diagnosis.',
       'number': '04',
     },
+    {
+  'title': 'Motorcycle electrical systems',
+  'description':
+      'Learn about batteries, charging systems, ignition circuits, wiring and electrical fault diagnosis.',
+  'number': '05',
+},
   ];
 
   @override
